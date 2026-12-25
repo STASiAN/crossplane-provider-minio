@@ -1,0 +1,12 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: ServerConfigILM
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/serverconfigilm
+  labels:
+    testing.upbound.io/example-name: main
+  name: main
+spec:
+  forProvider:
+    expirationWorkers: 200
+    transitionWorkers: 50

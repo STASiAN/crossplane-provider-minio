@@ -1,0 +1,14 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: ServerConfigSite
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/serverconfigsite
+  labels:
+    testing.upbound.io/example-name: main
+  name: main
+  namespace: crossplane-system
+spec:
+  forProvider:
+    comment: Primary datacenter
+    name: dc1-rack2
+    region: us-east-1

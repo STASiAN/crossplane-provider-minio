@@ -1,0 +1,12 @@
+# Reads an existing bucket and never changes or deletes it.
+apiVersion: minio.crossplane.io/v1alpha1
+kind: S3Bucket
+metadata:
+  name: existing
+  annotations:
+    crossplane.io/external-name: existing-bucket
+spec:
+  managementPolicies: ["Observe"]
+  forProvider: {}
+  providerConfigRef:
+    name: default

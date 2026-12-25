@@ -1,0 +1,15 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: S3BucketServerSideEncryption
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/s3bucketserversideencryption
+  labels:
+    testing.upbound.io/example-name: sse_s3
+  name: sse-s3
+  namespace: crossplane-system
+spec:
+  forProvider:
+    bucketSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    encryptionType: AES256

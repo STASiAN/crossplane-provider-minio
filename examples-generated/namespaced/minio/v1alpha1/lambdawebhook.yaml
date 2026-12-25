@@ -1,0 +1,17 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: LambdaWebhook
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/lambdawebhook
+  labels:
+    testing.upbound.io/example-name: transform
+  name: transform
+  namespace: crossplane-system
+spec:
+  forProvider:
+    authTokenSecretRef:
+      key: example-key
+      name: example-secret
+    comment: Object transformation function
+    endpoint: https://lambda.example.com/transform
+    name: transform

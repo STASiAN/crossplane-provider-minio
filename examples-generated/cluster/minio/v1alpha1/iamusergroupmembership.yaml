@@ -1,0 +1,58 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: IAMUserGroupMembership
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/iamusergroupmembership
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    groupsRefs:
+    - name: developers
+    - name: admins
+    userSelector:
+      matchLabels:
+        testing.upbound.io/example-name: user
+
+---
+
+apiVersion: minio.crossplane.io/v1alpha1
+kind: IAMGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/iamusergroupmembership
+  labels:
+    testing.upbound.io/example-name: admins
+  name: admins
+spec:
+  forProvider:
+    name: admins
+
+---
+
+apiVersion: minio.crossplane.io/v1alpha1
+kind: IAMGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/iamusergroupmembership
+  labels:
+    testing.upbound.io/example-name: developers
+  name: developers
+spec:
+  forProvider:
+    name: developers
+
+---
+
+apiVersion: minio.crossplane.io/v1alpha1
+kind: IAMUser
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/iamusergroupmembership
+  labels:
+    testing.upbound.io/example-name: user
+  name: user
+spec:
+  forProvider:
+    name: example-user

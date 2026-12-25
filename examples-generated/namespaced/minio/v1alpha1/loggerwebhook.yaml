@@ -1,0 +1,17 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: LoggerWebhook
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/loggerwebhook
+  labels:
+    testing.upbound.io/example-name: splunk
+  name: splunk
+  namespace: crossplane-system
+spec:
+  forProvider:
+    authTokenSecretRef:
+      key: example-key
+      name: example-secret
+    batchSize: 100
+    endpoint: https://splunk.example.com:8088/services/collector
+    name: splunk

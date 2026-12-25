@@ -1,0 +1,48 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: S3ObjectLegalHold
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/s3objectlegalhold
+  labels:
+    testing.upbound.io/example-name: hold
+  name: hold
+spec:
+  forProvider:
+    bucketSelector:
+      matchLabels:
+        testing.upbound.io/example-name: data
+    key: ${minio_s3_object.document.object_name}
+    status: "ON"
+
+---
+
+apiVersion: minio.crossplane.io/v1alpha1
+kind: S3Bucket
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3objectlegalhold
+  labels:
+    testing.upbound.io/example-name: data
+  name: data
+spec:
+  forProvider:
+    bucket: my-data-bucket
+    objectLocking: true
+
+---
+
+apiVersion: minio.crossplane.io/v1alpha1
+kind: S3Object
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3objectlegalhold
+  labels:
+    testing.upbound.io/example-name: document
+  name: document
+spec:
+  forProvider:
+    bucketNameSelector:
+      matchLabels:
+        testing.upbound.io/example-name: data
+    content: important content
+    objectName: important/document.pdf

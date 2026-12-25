@@ -1,0 +1,31 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: SiteReplication
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/sitereplication
+  labels:
+    testing.upbound.io/example-name: primary
+  name: primary
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: my-cluster-replication
+    site:
+    - accessKey: minioadmin
+      endpoint: https://minio1.example.com
+      name: site1
+      secretKeySecretRef:
+        key: example-key
+        name: example-secret
+    - accessKey: minioadmin
+      endpoint: https://minio2.example.com
+      name: site2
+      secretKeySecretRef:
+        key: example-key
+        name: example-secret
+    - accessKey: minioadmin
+      endpoint: https://minio3.example.com
+      name: site3
+      secretKeySecretRef:
+        key: example-key
+        name: example-secret

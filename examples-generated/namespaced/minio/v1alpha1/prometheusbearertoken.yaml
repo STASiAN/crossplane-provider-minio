@@ -1,0 +1,13 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: PrometheusBearerToken
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/prometheusbearertoken
+  labels:
+    testing.upbound.io/example-name: cluster
+  name: cluster
+  namespace: crossplane-system
+spec:
+  forProvider:
+    expiresIn: 24h
+    metricType: cluster

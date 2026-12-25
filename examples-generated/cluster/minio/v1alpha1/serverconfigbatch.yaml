@@ -1,0 +1,13 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: ServerConfigBatch
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/serverconfigbatch
+  labels:
+    testing.upbound.io/example-name: main
+  name: main
+spec:
+  forProvider:
+    expirationWorkersWait: 1s
+    keyrotationWorkersWait: 0ms
+    replicationWorkersWait: 100ms

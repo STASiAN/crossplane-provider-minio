@@ -1,0 +1,15 @@
+apiVersion: meta.pkg.crossplane.io/v1
+kind: Provider
+metadata:
+  name: crossplane-provider-minio
+  annotations:
+    meta.crossplane.io/maintainer: STASiAN
+    meta.crossplane.io/source: github.com/STASiAN/crossplane-provider-minio
+    meta.crossplane.io/license: AGPL-3.0-only
+    meta.crossplane.io/description: |
+      Crossplane provider for MinIO (buckets, objects, IAM, notifications and
+      server configuration), generated with upjet from the aminueza/minio
+      Terraform provider.
+spec:
+  capabilities:
+    - SafeStart

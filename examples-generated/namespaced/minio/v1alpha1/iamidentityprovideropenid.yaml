@@ -1,0 +1,19 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: IAMIdentityProviderOpenID
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/iamidentityprovideropenid
+  labels:
+    testing.upbound.io/example-name: default
+  name: default
+  namespace: crossplane-system
+spec:
+  forProvider:
+    claimName: policy
+    clientId: my-minio-client
+    clientSecretSecretRef:
+      key: example-key
+      name: example-secret
+    configUrl: https://accounts.example.com/.well-known/openid-configuration
+    displayName: Example SSO
+    scopes: openid,email,profile

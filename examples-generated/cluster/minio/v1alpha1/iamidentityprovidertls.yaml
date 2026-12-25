@@ -1,0 +1,12 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: IAMIdentityProviderTLS
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/iamidentityprovidertls
+  labels:
+    testing.upbound.io/example-name: default
+  name: default
+spec:
+  forProvider:
+    comment: Managed by Terraform
+    skipVerify: false

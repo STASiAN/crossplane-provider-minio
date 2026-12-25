@@ -1,0 +1,15 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: ServerConfigBrowser
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/serverconfigbrowser
+  labels:
+    testing.upbound.io/example-name: main
+  name: main
+spec:
+  forProvider:
+    cspPolicy: default-src 'self' https://console.example.com
+    hstsIncludeSubdomains: true
+    hstsPreload: false
+    hstsSeconds: 31536000
+    referrerPolicy: strict-origin-when-cross-origin

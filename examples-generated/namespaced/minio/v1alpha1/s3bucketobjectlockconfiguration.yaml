@@ -1,0 +1,67 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: S3BucketObjectLockConfiguration
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/s3bucketobjectlockconfiguration
+  labels:
+    testing.upbound.io/example-name: compliance
+  name: compliance
+  namespace: crossplane-system
+spec:
+  forProvider:
+    bucketSelector:
+      matchLabels:
+        testing.upbound.io/example-name: compliance_bucket
+    objectLockEnabled: Enabled
+    rule:
+    - defaultRetention:
+      - days: 2555
+        mode: COMPLIANCE
+
+---
+
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: S3Bucket
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3bucketobjectlockconfiguration
+  labels:
+    testing.upbound.io/example-name: backup_bucket
+  name: backup-bucket
+  namespace: crossplane-system
+spec:
+  forProvider:
+    bucket: daily-backups
+    objectLocking: true
+
+---
+
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: S3Bucket
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3bucketobjectlockconfiguration
+  labels:
+    testing.upbound.io/example-name: compliance_bucket
+  name: compliance-bucket
+  namespace: crossplane-system
+spec:
+  forProvider:
+    bucket: compliance-data
+    objectLocking: true
+
+---
+
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: S3Bucket
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3bucketobjectlockconfiguration
+  labels:
+    testing.upbound.io/example-name: financial_records
+  name: financial-records
+  namespace: crossplane-system
+spec:
+  forProvider:
+    bucket: financial-records
+    objectLocking: true

@@ -1,0 +1,16 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: ServerConfigAPI
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/serverconfigapi
+  labels:
+    testing.upbound.io/example-name: main
+  name: main
+  namespace: crossplane-system
+spec:
+  forProvider:
+    corsAllowOrigin: https://app.example.com,https://admin.example.com
+    rootAccess: true
+    staleUploadsCleanupInterval: 6h
+    staleUploadsExpiry: 12h
+    transitionWorkers: "200"

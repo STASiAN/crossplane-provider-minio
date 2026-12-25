@@ -1,0 +1,11 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: KMSKey
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/kmskey
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    keyId: my-encryption-key

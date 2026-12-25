@@ -1,0 +1,12 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: ServerConfigStorageClass
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/serverconfigstorageclass
+  labels:
+    testing.upbound.io/example-name: main
+  name: main
+spec:
+  forProvider:
+    rrs: EC:2
+    standard: EC:4

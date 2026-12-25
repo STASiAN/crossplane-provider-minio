@@ -1,0 +1,20 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: S3BucketNotification
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/s3bucketnotification
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    bucketSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    queue:
+    - events:
+      - s3:ObjectCreated:*
+      filterPrefix: uploads/
+      filterSuffix: .jpg
+      id: notification-queue
+      queueArn: arn:minio:sqs::primary:webhook

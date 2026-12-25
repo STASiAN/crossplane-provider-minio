@@ -1,0 +1,20 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: ServerConfigCompression
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/serverconfigcompression
+  labels:
+    testing.upbound.io/example-name: main
+  name: main
+spec:
+  forProvider:
+    allowEncryption: false
+    comment: Compress text objects
+    enable: true
+    extensions:
+    - .txt
+    - .log
+    - .csv
+    mimeTypes:
+    - text/*
+    - application/json

@@ -1,0 +1,19 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: NotifyNATS
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/notifynats
+  labels:
+    testing.upbound.io/example-name: events
+  name: events
+  namespace: crossplane-system
+spec:
+  forProvider:
+    address: nats.example.com:4222
+    jetstream: true
+    name: primary
+    passwordSecretRef:
+      key: example-key
+      name: example-secret
+    subject: minio.events
+    username: minio

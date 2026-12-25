@@ -1,0 +1,23 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: ILMTier
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/ilmtier
+  labels:
+    testing.upbound.io/example-name: s3_archive
+  name: s3-archive
+spec:
+  forProvider:
+    bucket: archive-bucket
+    endpoint: s3.amazonaws.com
+    name: S3ARCHIVE
+    prefix: minio-data/
+    region: us-east-1
+    s3Config:
+    - accessKey: ${var.aws_access_key}
+      secretKeySecretRef:
+        key: example-key
+        name: example-secret
+        namespace: upbound-system
+      storageClass: GLACIER
+    type: s3

@@ -1,0 +1,21 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: NotifyElasticsearch
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/notifyelasticsearch
+  labels:
+    testing.upbound.io/example-name: events
+  name: events
+  namespace: crossplane-system
+spec:
+  forProvider:
+    format: namespace
+    index: minio-events
+    name: primary
+    passwordSecretRef:
+      key: example-key
+      name: example-secret
+    urlSecretRef:
+      key: example-key
+      name: example-secret
+    username: elastic

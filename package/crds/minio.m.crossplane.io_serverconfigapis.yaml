@@ -1,0 +1,475 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
+  name: serverconfigapis.minio.m.crossplane.io
+spec:
+  group: minio.m.crossplane.io
+  names:
+    categories:
+    - crossplane
+    - managed
+    - minio
+    kind: ServerConfigAPI
+    listKind: ServerConfigAPIList
+    plural: serverconfigapis
+    singular: serverconfigapi
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Synced')].status
+      name: SYNCED
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: READY
+      type: string
+    - jsonPath: .metadata.annotations.crossplane\.io/external-name
+      name: EXTERNAL-NAME
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: AGE
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: ServerConfigAPI is the Schema for the ServerConfigAPIs API. Manages
+          MinIO API server configuration including request throttling, CORS, transition
+          workers, stale upload cleanup, delete cleanup, list quorum, object version
+          limits, and replication tuning. Removing an attribute from the configuration
+          leaves the server's last value; only destroying the resource resets the
+          subsystem to MinIO's defaults.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: ServerConfigAPISpec defines the desired state of ServerConfigAPI
+            properties:
+              forProvider:
+                properties:
+                  clusterDeadline:
+                    description: |-
+                      (String) Deadline for cluster read operations (e.g., "10s").
+                      Deadline for cluster read operations (e.g., "10s").
+                    type: string
+                  corsAllowOrigin:
+                    description: |-
+                      separated list of allowed CORS origins (e.g., "https://app.example.com").
+                      Comma-separated list of allowed CORS origins (e.g., "https://app.example.com").
+                    type: string
+                  deleteCleanupInterval:
+                    description: |-
+                      (String) Interval between delete cleanup runs (e.g., "5m"). Omit to leave the server value unchanged.
+                      Interval between delete cleanup runs (e.g., "5m"). Omit to leave the server value unchanged.
+                    type: string
+                  gzipObjects:
+                    description: |-
+                      compressed for clients that accept it.
+                      Whether GetObject responses may be gzip-compressed for clients that accept it.
+                    type: boolean
+                  listQuorum:
+                    description: |-
+                      (String) Quorum behavior for list operations: strict, reduced, disk, optimal or auto.
+                      Quorum behavior for list operations: strict, reduced, disk, optimal or auto.
+                    type: string
+                  objectMaxVersions:
+                    description: |-
+                      (String) Maximum object versions per object. Omit to leave the server value unchanged.
+                      Maximum object versions per object. Omit to leave the server value unchanged.
+                    type: string
+                  odirect:
+                    description: |-
+                      (Boolean) Whether reads and writes use direct I/O (O_DIRECT). The provider writes both odirect and disable_odirect, since MinIO keeps O_DIRECT on unless disable_odirect is on.
+                      Whether reads and writes use direct I/O (O_DIRECT). The provider writes both `odirect` and `disable_odirect`, since MinIO keeps O_DIRECT on unless `disable_odirect` is `on`.
+                    type: boolean
+                  remoteTransportDeadline:
+                    description: |-
+                      (String) Deadline for remote transport operations (e.g., "2h").
+                      Deadline for remote transport operations (e.g., "2h").
+                    type: string
+                  replicationMaxLrgWorkers:
+                    description: |-
+                      (String) Maximum number of replication workers per node for objects of 128 MiB or more. Must be between 1 and 10.
+                      Maximum number of replication workers per node for objects of 128 MiB or more. Must be between 1 and 10.
+                    type: string
+                  replicationMaxWorkers:
+                    description: |-
+                      (String) Maximum number of concurrent replication workers. Must be between 1 and 500.
+                      Maximum number of concurrent replication workers. Must be between 1 and 500.
+                    type: string
+                  replicationPriority:
+                    description: |-
+                      (String) Replication priority: slow, fast or auto.
+                      Replication priority: slow, fast or auto.
+                    type: string
+                  requestsMax:
+                    description: |-
+                      (String) Maximum concurrent API requests. Use 0 or empty for auto.
+                      Maximum concurrent API requests. Use 0 or empty for auto.
+                    type: string
+                  rootAccess:
+                    description: |-
+                      (Boolean) Whether root user (access/secret key) access is enabled for S3 API.
+                      Whether root user (access/secret key) access is enabled for S3 API.
+                    type: boolean
+                  staleUploadsCleanupInterval:
+                    description: |-
+                      (String) Interval between stale upload cleanup runs (e.g., "6h").
+                      Interval between stale upload cleanup runs (e.g., "6h").
+                    type: string
+                  staleUploadsExpiry:
+                    description: |-
+                      (String) Duration after which incomplete multipart uploads are cleaned up (e.g., "24h").
+                      Duration after which incomplete multipart uploads are cleaned up (e.g., "24h").
+                    type: string
+                  syncEvents:
+                    description: |-
+                      (Boolean) Enable synchronous bucket notification events.
+                      Enable synchronous bucket notification events.
+                    type: boolean
+                  transitionWorkers:
+                    description: |-
+                      (String) Number of ILM transition workers.
+                      Number of ILM transition workers.
+                    type: string
+                type: object
+              initProvider:
+                description: |-
+                  THIS IS A BETA FIELD. It will be honored
+                  unless the Management Policies feature flag is disabled.
+                  InitProvider holds the same fields as ForProvider, with the exception
+                  of Identifier and other resource reference fields. The fields that are
+                  in InitProvider are merged into ForProvider when the resource is created.
+                  The same fields are also added to the terraform ignore_changes hook, to
+                  avoid updating them after creation. This is useful for fields that are
+                  required on creation, but we do not desire to update them after creation,
+                  for example because of an external controller is managing them, like an
+                  autoscaler.
+                properties:
+                  clusterDeadline:
+                    description: |-
+                      (String) Deadline for cluster read operations (e.g., "10s").
+                      Deadline for cluster read operations (e.g., "10s").
+                    type: string
+                  corsAllowOrigin:
+                    description: |-
+                      separated list of allowed CORS origins (e.g., "https://app.example.com").
+                      Comma-separated list of allowed CORS origins (e.g., "https://app.example.com").
+                    type: string
+                  deleteCleanupInterval:
+                    description: |-
+                      (String) Interval between delete cleanup runs (e.g., "5m"). Omit to leave the server value unchanged.
+                      Interval between delete cleanup runs (e.g., "5m"). Omit to leave the server value unchanged.
+                    type: string
+                  gzipObjects:
+                    description: |-
+                      compressed for clients that accept it.
+                      Whether GetObject responses may be gzip-compressed for clients that accept it.
+                    type: boolean
+                  listQuorum:
+                    description: |-
+                      (String) Quorum behavior for list operations: strict, reduced, disk, optimal or auto.
+                      Quorum behavior for list operations: strict, reduced, disk, optimal or auto.
+                    type: string
+                  objectMaxVersions:
+                    description: |-
+                      (String) Maximum object versions per object. Omit to leave the server value unchanged.
+                      Maximum object versions per object. Omit to leave the server value unchanged.
+                    type: string
+                  odirect:
+                    description: |-
+                      (Boolean) Whether reads and writes use direct I/O (O_DIRECT). The provider writes both odirect and disable_odirect, since MinIO keeps O_DIRECT on unless disable_odirect is on.
+                      Whether reads and writes use direct I/O (O_DIRECT). The provider writes both `odirect` and `disable_odirect`, since MinIO keeps O_DIRECT on unless `disable_odirect` is `on`.
+                    type: boolean
+                  remoteTransportDeadline:
+                    description: |-
+                      (String) Deadline for remote transport operations (e.g., "2h").
+                      Deadline for remote transport operations (e.g., "2h").
+                    type: string
+                  replicationMaxLrgWorkers:
+                    description: |-
+                      (String) Maximum number of replication workers per node for objects of 128 MiB or more. Must be between 1 and 10.
+                      Maximum number of replication workers per node for objects of 128 MiB or more. Must be between 1 and 10.
+                    type: string
+                  replicationMaxWorkers:
+                    description: |-
+                      (String) Maximum number of concurrent replication workers. Must be between 1 and 500.
+                      Maximum number of concurrent replication workers. Must be between 1 and 500.
+                    type: string
+                  replicationPriority:
+                    description: |-
+                      (String) Replication priority: slow, fast or auto.
+                      Replication priority: slow, fast or auto.
+                    type: string
+                  requestsMax:
+                    description: |-
+                      (String) Maximum concurrent API requests. Use 0 or empty for auto.
+                      Maximum concurrent API requests. Use 0 or empty for auto.
+                    type: string
+                  rootAccess:
+                    description: |-
+                      (Boolean) Whether root user (access/secret key) access is enabled for S3 API.
+                      Whether root user (access/secret key) access is enabled for S3 API.
+                    type: boolean
+                  staleUploadsCleanupInterval:
+                    description: |-
+                      (String) Interval between stale upload cleanup runs (e.g., "6h").
+                      Interval between stale upload cleanup runs (e.g., "6h").
+                    type: string
+                  staleUploadsExpiry:
+                    description: |-
+                      (String) Duration after which incomplete multipart uploads are cleaned up (e.g., "24h").
+                      Duration after which incomplete multipart uploads are cleaned up (e.g., "24h").
+                    type: string
+                  syncEvents:
+                    description: |-
+                      (Boolean) Enable synchronous bucket notification events.
+                      Enable synchronous bucket notification events.
+                    type: boolean
+                  transitionWorkers:
+                    description: |-
+                      (String) Number of ILM transition workers.
+                      Number of ILM transition workers.
+                    type: string
+                type: object
+              managementPolicies:
+                default:
+                - '*'
+                description: |-
+                  THIS IS A BETA FIELD. It is on by default but can be opted out
+                  through a Crossplane feature flag.
+                  ManagementPolicies specify the array of actions Crossplane is allowed to
+                  take on the managed and external resources.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                  and this one: https://github.com/crossplane/crossplane/blob/444267e84783136daa93568b364a5f01228cacbe/design/one-pager-ignore-changes.md
+                items:
+                  description: |-
+                    A ManagementAction represents an action that the Crossplane controllers
+                    can take on an external resource.
+                  enum:
+                  - Observe
+                  - Create
+                  - Update
+                  - Delete
+                  - LateInitialize
+                  - '*'
+                  type: string
+                type: array
+              providerConfigRef:
+                default:
+                  kind: ClusterProviderConfig
+                  name: default
+                description: |-
+                  ProviderConfigReference specifies how the provider that will be used to
+                  create, observe, update, and delete this managed resource should be
+                  configured.
+                properties:
+                  kind:
+                    description: Kind of the referenced object.
+                    type: string
+                  name:
+                    description: Name of the referenced object.
+                    type: string
+                required:
+                - kind
+                - name
+                type: object
+              writeConnectionSecretToRef:
+                description: |-
+                  WriteConnectionSecretToReference specifies the namespace and name of a
+                  Secret to which any connection details for this managed resource should
+                  be written. Connection details frequently include the endpoint, username,
+                  and password required to connect to the managed resource.
+                properties:
+                  name:
+                    description: Name of the secret.
+                    type: string
+                required:
+                - name
+                type: object
+            required:
+            - forProvider
+            type: object
+          status:
+            description: ServerConfigAPIStatus defines the observed state of ServerConfigAPI.
+            properties:
+              atProvider:
+                properties:
+                  clusterDeadline:
+                    description: |-
+                      (String) Deadline for cluster read operations (e.g., "10s").
+                      Deadline for cluster read operations (e.g., "10s").
+                    type: string
+                  corsAllowOrigin:
+                    description: |-
+                      separated list of allowed CORS origins (e.g., "https://app.example.com").
+                      Comma-separated list of allowed CORS origins (e.g., "https://app.example.com").
+                    type: string
+                  deleteCleanupInterval:
+                    description: |-
+                      (String) Interval between delete cleanup runs (e.g., "5m"). Omit to leave the server value unchanged.
+                      Interval between delete cleanup runs (e.g., "5m"). Omit to leave the server value unchanged.
+                    type: string
+                  gzipObjects:
+                    description: |-
+                      compressed for clients that accept it.
+                      Whether GetObject responses may be gzip-compressed for clients that accept it.
+                    type: boolean
+                  id:
+                    description: (String) The ID of this resource.
+                    type: string
+                  listQuorum:
+                    description: |-
+                      (String) Quorum behavior for list operations: strict, reduced, disk, optimal or auto.
+                      Quorum behavior for list operations: strict, reduced, disk, optimal or auto.
+                    type: string
+                  objectMaxVersions:
+                    description: |-
+                      (String) Maximum object versions per object. Omit to leave the server value unchanged.
+                      Maximum object versions per object. Omit to leave the server value unchanged.
+                    type: string
+                  odirect:
+                    description: |-
+                      (Boolean) Whether reads and writes use direct I/O (O_DIRECT). The provider writes both odirect and disable_odirect, since MinIO keeps O_DIRECT on unless disable_odirect is on.
+                      Whether reads and writes use direct I/O (O_DIRECT). The provider writes both `odirect` and `disable_odirect`, since MinIO keeps O_DIRECT on unless `disable_odirect` is `on`.
+                    type: boolean
+                  remoteTransportDeadline:
+                    description: |-
+                      (String) Deadline for remote transport operations (e.g., "2h").
+                      Deadline for remote transport operations (e.g., "2h").
+                    type: string
+                  replicationMaxLrgWorkers:
+                    description: |-
+                      (String) Maximum number of replication workers per node for objects of 128 MiB or more. Must be between 1 and 10.
+                      Maximum number of replication workers per node for objects of 128 MiB or more. Must be between 1 and 10.
+                    type: string
+                  replicationMaxWorkers:
+                    description: |-
+                      (String) Maximum number of concurrent replication workers. Must be between 1 and 500.
+                      Maximum number of concurrent replication workers. Must be between 1 and 500.
+                    type: string
+                  replicationPriority:
+                    description: |-
+                      (String) Replication priority: slow, fast or auto.
+                      Replication priority: slow, fast or auto.
+                    type: string
+                  requestsMax:
+                    description: |-
+                      (String) Maximum concurrent API requests. Use 0 or empty for auto.
+                      Maximum concurrent API requests. Use 0 or empty for auto.
+                    type: string
+                  restartRequired:
+                    description: |-
+                      (Boolean) Whether a MinIO server restart is required.
+                      Whether a MinIO server restart is required.
+                    type: boolean
+                  rootAccess:
+                    description: |-
+                      (Boolean) Whether root user (access/secret key) access is enabled for S3 API.
+                      Whether root user (access/secret key) access is enabled for S3 API.
+                    type: boolean
+                  staleUploadsCleanupInterval:
+                    description: |-
+                      (String) Interval between stale upload cleanup runs (e.g., "6h").
+                      Interval between stale upload cleanup runs (e.g., "6h").
+                    type: string
+                  staleUploadsExpiry:
+                    description: |-
+                      (String) Duration after which incomplete multipart uploads are cleaned up (e.g., "24h").
+                      Duration after which incomplete multipart uploads are cleaned up (e.g., "24h").
+                    type: string
+                  syncEvents:
+                    description: |-
+                      (Boolean) Enable synchronous bucket notification events.
+                      Enable synchronous bucket notification events.
+                    type: boolean
+                  transitionWorkers:
+                    description: |-
+                      (String) Number of ILM transition workers.
+                      Number of ILM transition workers.
+                    type: string
+                type: object
+              conditions:
+                description: Conditions of the resource.
+                items:
+                  description: A Condition that may apply to a resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        LastTransitionTime is the last time this condition transitioned from one
+                        status to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        A Message containing details about this condition's last transition from
+                        one status to another, if any.
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        ObservedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: A Reason for this condition's last transition from
+                        one status to another.
+                      type: string
+                    status:
+                      description: Status of this condition; is it currently True,
+                        False, or Unknown?
+                      type: string
+                    type:
+                      description: |-
+                        Type of this condition. At most one of each condition type may apply to
+                        a resource at any point in time.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              lastHandledReconcileAt:
+                description: |-
+                  LastHandledReconcileAt holds the value of the most recent
+                  reconcile-requested-at annotation token that the controller has
+                  processed. Users can compare this to the annotation to determine
+                  whether a reconcile request has been handled.
+                type: string
+              observedGeneration:
+                description: |-
+                  ObservedGeneration is the latest metadata.generation
+                  which resulted in either a ready state, or stalled due to error
+                  it can not recover from without human intervention.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

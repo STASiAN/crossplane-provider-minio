@@ -1,0 +1,19 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: NotifyAMQP
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/notifyamqp
+  labels:
+    testing.upbound.io/example-name: events
+  name: events
+  namespace: crossplane-system
+spec:
+  forProvider:
+    durable: true
+    exchange: minio-events
+    exchangeType: fanout
+    name: rabbitmq
+    routingKey: bucketevents
+    urlSecretRef:
+      key: example-key
+      name: example-secret

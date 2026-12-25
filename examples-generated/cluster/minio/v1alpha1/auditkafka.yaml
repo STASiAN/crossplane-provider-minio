@@ -1,0 +1,21 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: AuditKafka
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/auditkafka
+  labels:
+    testing.upbound.io/example-name: compliance
+  name: compliance
+spec:
+  forProvider:
+    brokers: kafka1:9092,kafka2:9092
+    name: compliance
+    sasl: true
+    saslMechanism: plain
+    saslPasswordSecretRef:
+      key: example-key
+      name: example-secret
+      namespace: upbound-system
+    saslUsername: minio
+    tls: true
+    topic: minio-audit

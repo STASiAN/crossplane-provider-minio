@@ -1,0 +1,17 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: ServerConfigPolicyPlugin
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/serverconfigpolicyplugin
+  labels:
+    testing.upbound.io/example-name: opa
+  name: opa
+  namespace: crossplane-system
+spec:
+  forProvider:
+    authTokenSecretRef:
+      key: example-key
+      name: example-secret
+    comment: Policy decisions are made by OPA
+    enableHttp2: true
+    url: http://opa:8181/v1/data/httpapi/authz

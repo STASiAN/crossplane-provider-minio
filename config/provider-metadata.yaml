@@ -1,0 +1,3370 @@
+name: aminueza/minio
+resources:
+    minio_accesskey:
+        subCategory: IAM
+        name: minio_accesskey
+        title: minio_accesskey Resource - terraform-provider-minio
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "user": "${minio_iam_user.example_user.name}"
+                }
+              references:
+                user: minio_iam_user.example_user.name
+              dependencies:
+                minio_iam_user.example_user: |-
+                    {
+                      "name": "example-user"
+                    }
+            - name: custom_key
+              manifest: |-
+                {
+                  "access_key": "MINIO_ACCESS_KEY",
+                  "secret_key": "mySuperSecretKey",
+                  "secret_key_version": "v1",
+                  "status": "enabled",
+                  "user": "${minio_iam_user.example_user.name}"
+                }
+              references:
+                user: minio_iam_user.example_user.name
+              dependencies:
+                minio_iam_user.example_user: |-
+                    {
+                      "name": "example-user"
+                    }
+            - name: custom_key_write_only
+              manifest: |-
+                {
+                  "access_key": "MINIO_ACCESS_KEY2",
+                  "secret_key_wo": "${tostring(ephemeral.vault_kv_secret_v2.access_key_password.data.secret_key)}",
+                  "secret_key_wo_version": 1,
+                  "status": "enabled",
+                  "user": "${minio_iam_user.example_user.name}"
+                }
+              references:
+                user: minio_iam_user.example_user.name
+              dependencies:
+                minio_iam_user.example_user: |-
+                    {
+                      "name": "example-user"
+                    }
+            - name: disabled_key
+              manifest: |-
+                {
+                  "status": "disabled",
+                  "user": "${minio_iam_user.example_user.name}"
+                }
+              references:
+                user: minio_iam_user.example_user.name
+              dependencies:
+                minio_iam_user.example_user: |-
+                    {
+                      "name": "example-user"
+                    }
+            - name: with_description
+              manifest: |-
+                {
+                  "description": "CI/CD deployment key",
+                  "user": "${minio_iam_user.example_user.name}"
+                }
+              references:
+                user: minio_iam_user.example_user.name
+              dependencies:
+                minio_iam_user.example_user: |-
+                    {
+                      "name": "example-user"
+                    }
+            - name: with_policy
+              manifest: |-
+                {
+                  "access_key": "EXAMPLEKEY1",
+                  "policy": "${jsonencode({\n    Version = \"2012-10-17\"\n    Statement = [\n      {\n        Effect   = \"Allow\"\n        Action   = [\"s3:GetObject\"]\n        Resource = [\"arn:aws:s3:::my-bucket/*\"]\n      }\n    ]\n  })}",
+                  "secret_key": "mySuperSecretKey",
+                  "secret_key_version": "v1",
+                  "status": "enabled",
+                  "user": "${minio_iam_user.example_user.name}"
+                }
+              references:
+                user: minio_iam_user.example_user.name
+              dependencies:
+                minio_iam_user.example_user: |-
+                    {
+                      "name": "example-user"
+                    }
+            - name: example
+              manifest: |-
+                {
+                  "secret_key": "${data.vault_kv_secret_v2.minio_secret.data[\"secret_key\"]}",
+                  "secret_key_version": "${tostring(data.vault_kv_secret_v2.minio_secret.version)}",
+                  "user": "${minio_iam_user.example_user.name}"
+                }
+              references:
+                secret_key: data.vault_kv_secret_v2.minio_secret.data["secret_key"]
+                user: minio_iam_user.example_user.name
+            - name: example
+              manifest: |-
+                {
+                  "secret_key": "${var.secret_key}",
+                  "secret_key_version": "${sha256(var.secret_key)}",
+                  "user": "${minio_iam_user.example_user.name}"
+                }
+              references:
+                secret_key: var.secret_key
+                user: minio_iam_user.example_user.name
+        argumentDocs:
+            access_key: (String, Sensitive) The access key. If provided, must be between 8 and 20 characters.
+            create: (String)
+            delete: (String)
+            description: (String) Description for the access key (max 256 characters).
+            id: (String) The ID of this resource.
+            policy: (String) Policy to attach to the access key (policy name or JSON document).
+            read: (String)
+            secret_key: (String, Sensitive) The secret key. If provided, must be at least 8 characters. This field is sensitive and cleared on read (use secret_key_wo for a write-only field).
+            secret_key_version: (String) Version identifier for the secret key. Change this value to trigger a secret key rotation. Can be a hash, version number, timestamp, or any string that changes when the secret changes.
+            secret_key_wo: (String, Sensitive, Write-only) Write-only secret key for the access key.
+            secret_key_wo_version: (Number) Version identifier for secret_key_wo. Increment this integer to trigger rotation when using secret_key_wo.
+            status: (String) The status of the access key (enabled/disabled).
+            timeouts: (Block, Optional) (see below for nested schema)
+            update: (String)
+            user: (String) The user for whom the access key is managed.
+        importStatements:
+            - |-
+              # Access keys can be imported using the access key ID
+              terraform import minio_accesskey.example AKIAIOSFODNN7EXAMPLE
+    minio_audit_kafka:
+        subCategory: Server
+        description: Manages a Kafka target for MinIO audit log forwarding. Audit events are published to the specified Kafka topic.
+        name: minio_audit_kafka
+        title: minio_audit_kafka Resource - terraform-provider-minio
+        examples:
+            - name: compliance
+              manifest: |-
+                {
+                  "brokers": "kafka1:9092,kafka2:9092",
+                  "name": "compliance",
+                  "sasl": true,
+                  "sasl_mechanism": "plain",
+                  "sasl_password": "${var.kafka_password}",
+                  "sasl_username": "minio",
+                  "tls": true,
+                  "topic": "minio-audit"
+                }
+              references:
+                sasl_password: var.kafka_password
+        argumentDocs:
+            brokers: (String) Comma-separated list of Kafka broker addresses.
+            client_tls_cert: (String) Path to client TLS certificate.
+            client_tls_key: (String, Sensitive) Path to client TLS private key.
+            comment: (String) Comment or description for this notification target.
+            enable: (Boolean) Whether this notification target is enabled.
+            id: (String) The ID of this resource.
+            name: (String) Target name identifier.
+            queue_dir: (String) Directory path for persistent event store when the target is offline.
+            queue_limit: '(Number, Deprecated) Deprecated: use ''queue_size'' instead.'
+            queue_size: (Number) Maximum number of undelivered events to queue.
+            restart_required: (Boolean) Indicates whether a MinIO server restart is required.
+            sasl: (Boolean) Enable SASL authentication for Kafka connections.
+            sasl_mechanism: (String) SASL mechanism (plain, scram-sha-256, scram-sha-512). Only used when sasl is true.
+            sasl_password: (String, Sensitive) SASL password for Kafka authentication. Only used when sasl is true.
+            sasl_username: (String) SASL username for Kafka authentication. Only used when sasl is true.
+            tls: (Boolean) Enable TLS for Kafka connections.
+            tls_skip_verify: (Boolean) Skip TLS certificate verification.
+            topic: (String) Kafka topic for audit events.
+            version: (String) Kafka protocol version.
+        importStatements:
+            - terraform import minio_audit_kafka.example example-id
+    minio_audit_webhook:
+        subCategory: Server
+        description: Manages an audit webhook target for MinIO audit logging. Audit webhooks send detailed API audit events to HTTP endpoints for compliance, SIEM integration, and security monitoring.
+        name: minio_audit_webhook
+        title: minio_audit_webhook Resource - terraform-provider-minio
+        examples:
+            - name: splunk
+              manifest: |-
+                {
+                  "auth_token": "${var.splunk_hec_token}",
+                  "batch_size": 500,
+                  "endpoint": "https://splunk.example.com:8088/services/collector",
+                  "name": "splunk",
+                  "queue_size": 100000
+                }
+              references:
+                auth_token: var.splunk_hec_token
+            - name: backup
+              manifest: |-
+                {
+                  "enable": false,
+                  "endpoint": "https://audit-backup.example.com/ingest",
+                  "name": "backup"
+                }
+        argumentDocs:
+            auth_token: (String, Sensitive) Authentication token for the webhook endpoint (e.g., Bearer token). MinIO does not return this value on read; Terraform keeps the value from your configuration.
+            batch_size: (Number) Number of audit events to send in a single batch to the endpoint.
+            client_cert: (String) Path to the X.509 client certificate for mTLS authentication with the webhook endpoint.
+            client_key: (String, Sensitive) Path to the X.509 private key for mTLS authentication with the webhook endpoint.
+            enable: (Boolean) Whether this audit webhook target is enabled.
+            endpoint: (String) HTTP(S) endpoint URL to send audit events to.
+            http_timeout: (String) Timeout for each request, at least 1s; MinIO seeds 5s. First available in MinIO RELEASE.2024-09-13T20-26-02Z for minio_logger_webhook and RELEASE.2024-09-22T00-33-43Z for minio_audit_webhook.
+            id: (String) The ID of this resource.
+            max_retry: (Number) Retries before an undelivered batch is dropped; 0 retries forever. First available in MinIO RELEASE.2024-09-09T16-59-28Z.
+            name: (String) Target name for the audit webhook (e.g., 'splunk', 'elk'). Used as the identifier in the configuration key 'audit_webhook:'.
+            queue_dir: (String) Directory path for persistent event store when the target is offline. MinIO creates it when the target is applied, so it must be creatable and writable by the MinIO process on every node; an unwritable path crashes the server.
+            queue_size: (Number) Maximum number of audit events to queue before dropping. Defaults to MinIO server default if not set.
+            restart_required: (Boolean) Indicates whether a MinIO server restart is required for the configuration to take effect.
+            retry_interval: (String) Pause between retries, at most 1m; MinIO seeds 3s. First available in MinIO RELEASE.2024-09-09T16-59-28Z.
+        importStatements:
+            - terraform import minio_audit_webhook.splunk splunk
+    minio_batch_job:
+        subCategory: Server
+        description: Manages a MinIO batch job (replicate, expire, or keyrotate). Batch jobs are asynchronous; this resource submits the job and tracks its status. Use wait_for_status to optionally block until the job reaches a desired state. Import is not supported because the job YAML definition cannot be retrieved from the MinIO API.
+        name: minio_batch_job
+        title: minio_batch_job Resource - terraform-provider-minio
+        examples:
+            - name: expire
+              manifest: |-
+                {
+                  "job_type": "expire",
+                  "job_yaml": "expire:\n  apiVersion: v1\n  bucket: my-bucket\n  prefix: temp/\n  rules:\n    - type: object\n      olderThan: 720h\n",
+                  "wait_for_status": "completed"
+                }
+        argumentDocs:
+            id: (String) The ID of this resource.
+            job_id: (String) Assigned job ID returned by MinIO.
+            job_type: (String) Batch job type. The provider queries the server's supported types via GetSupportedBatchJobTypes at Create time and rejects values the server does not advertise. Typically one of replicate, expire, keyrotate.
+            job_yaml: (String, Sensitive) YAML job definition for the batch operation.
+            status: (String) Current job status (started, completed, or failed).
+            wait_for_status: (String) Block during Create until the job reaches this status. Only completed is supported; started is trivially true and failed is treated as an error during the wait.
+            wait_timeout_seconds: (Number) Maximum time in seconds to wait for wait_for_status. Defaults to 300.
+        importStatements: []
+    minio_bucket_metadata_import:
+        subCategory: S3 Buckets
+        description: Imports a base64-encoded zip stream of bucket metadata produced by minio_bucket_metadata_export. Destroying this resource only removes Terraform state; the imported metadata remains on the bucket. Use the triggers map to force a re-import.
+        name: minio_bucket_metadata_import
+        title: minio_bucket_metadata_import Resource - terraform-provider-minio
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "bucket": "target-bucket",
+                  "metadata": "${data.minio_bucket_metadata_export.source.metadata}"
+                }
+              references:
+                metadata: data.minio_bucket_metadata_export.source.metadata
+        argumentDocs:
+            bucket: (String) Name of the bucket to import metadata into.
+            id: (String) The ID of this resource.
+            imported_at: (String) RFC3339 timestamp of the successful import.
+            metadata: (String, Sensitive) Base64-encoded zip stream of bucket metadata (from minio_bucket_metadata_export). Bytes are not compared after the initial import because re-exports of the same bucket are not byte-identical (zip timestamps); use triggers to force a re-import.
+            triggers: (Map of String) Map of arbitrary strings that, when changed, force re-import of the metadata.
+        importStatements: []
+    minio_config:
+        subCategory: Server
+        name: minio_config
+        title: minio_config Resource - terraform-provider-minio
+        examples:
+            - name: region
+              manifest: |-
+                {
+                  "key": "region",
+                  "value": "name=us-west-1"
+                }
+            - name: api_settings
+              manifest: |-
+                {
+                  "key": "api",
+                  "value": "requests_max=1000 requests_deadline=10s"
+                }
+        argumentDocs:
+            api: '— API request throttling and root access control. Example: requests_max=1000 requests_deadline=10s'
+            create: (String)
+            delete: (String)
+            id: (String) The ID of this resource.
+            key: (String) The configuration key (e.g., 'api', 'notify_webhook:1', 'region')
+            notify_kafka:<target>: '— Example: brokers=host1:9092,host2:9092 topic=events'
+            notify_redis:<target>: '— Example: address=127.0.0.1:6379 format=namespace'
+            notify_webhook:<target>: '— Example: endpoint=https://webhook.example.com queue_limit=1000'
+            read: (String)
+            region: '— Region name. Example: name=us-west-1'
+            restart_required: attribute indicates when this is necessary.
+            timeouts: (Block, Optional) (see below for nested schema)
+            update: (String)
+            value: attribute to the full string returned by MinIO. Specify only the keys you want to manage; the diff is suppressed as long as your specified keys match the server response.
+        importStatements:
+            - |-
+              # MinIO configurations can be imported using the config key
+              terraform import minio_config.example config-key
+    minio_config_restore:
+        subCategory: Server
+        description: Restores MinIO configuration from a previous point in history. Use with minio_config_history data source to identify restore points.
+        name: minio_config_restore
+        title: minio_config_restore Resource - terraform-provider-minio
+        examples:
+            - name: rollback
+              manifest: |-
+                {
+                  "restore_id": "${data.minio_config_history.recent.entries[0].restore_id}"
+                }
+              references:
+                restore_id: data.minio_config_history.recent.entries[0].restore_id
+        argumentDocs:
+            RestoreConfigHistoryKV: from the madmin-go SDK
+            data: (String) The configuration data that was restored.
+            id: (String) The ID of this resource.
+            minio_config_history: data source to list available restore points
+            restore_id: (String) The config history restore ID to restore.
+        importStatements:
+            - terraform import minio_config_restore.example restore-id
+    minio_iam_group:
+        subCategory: IAM
+        name: minio_iam_group
+        title: minio_iam_group Resource - terraform-provider-minio
+        examples:
+            - name: developer
+              manifest: |-
+                {
+                  "name": "developer"
+                }
+        argumentDocs:
+            disable_group: (Boolean) Disable group
+            force_destroy: (Boolean) Delete group even if it has non-Terraform-managed members
+            group_name: (String) The name of the group.
+            id: (String) The ID of this resource.
+            name: (String) Name of the group. MinIO has no rename operation, so changing this forces a new group to be created.
+        importStatements:
+            - |-
+              # IAM groups can be imported using the group name
+              terraform import minio_iam_group.example group-name
+    minio_iam_group_membership:
+        subCategory: IAM
+        name: minio_iam_group_membership
+        title: minio_iam_group_membership Resource - terraform-provider-minio
+        examples:
+            - name: developer
+              manifest: |-
+                {
+                  "group": "${minio_iam_group.developer.name}",
+                  "name": "tf-testing-group-membership",
+                  "users": [
+                    "${minio_iam_user.user_one.name}",
+                    "${minio_iam_user.user_two.name}"
+                  ]
+                }
+              references:
+                group: minio_iam_group.developer.name
+              dependencies:
+                minio_iam_group.developer: |-
+                    {
+                      "name": "developer"
+                    }
+                minio_iam_user.user_one: |-
+                    {
+                      "name": "test-user"
+                    }
+                minio_iam_user.user_two: |-
+                    {
+                      "name": "test-user-two"
+                    }
+        argumentDocs:
+            group: (String) Group name to add users
+            id: (String) The ID of this resource.
+            name: (String) Name of group membership
+            users: (Set of String) Add user or list of users such as a group membership
+        importStatements:
+            - |-
+              # IAM group memberships can be imported using the group name
+              terraform import minio_iam_group_membership.example group-name
+    minio_iam_group_policy:
+        subCategory: IAM
+        name: minio_iam_group_policy
+        title: minio_iam_group_policy Resource - terraform-provider-minio
+        examples:
+            - name: test_policy
+              manifest: |-
+                {
+                  "group": "${minio_iam_group.developer.id}",
+                  "name": "state-terraform-s3",
+                  "policy": "{\n  \"Version\":\"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\":\"ListAllBucket\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\"s3:PutObject\"],\n      \"Principal\":\"*\",\n      \"Resource\": \"arn:aws:s3:::state-terraform-s3/*\"\n    }\n  ]\n}\n"
+                }
+              dependencies:
+                minio_iam_group.developer: |-
+                    {
+                      "name": "developer"
+                    }
+        argumentDocs:
+            group: (String) Name of group the policy belongs to.
+            id: (String) The ID of this resource.
+            name: (String) Name of the policy. If omitted, Terraform will assign a random, unique name.
+            name_prefix: (String) Prefix to the generated policy name. Do not use with name.
+            policy: (String) Policy JSON string
+        importStatements:
+            - |-
+              # IAM group policies can be imported using <group-name>:<policy-name>
+              terraform import minio_iam_group_policy.example group-name:policy-name
+    minio_iam_group_policy_attachment:
+        subCategory: IAM
+        name: minio_iam_group_policy_attachment
+        title: minio_iam_group_policy_attachment Resource - terraform-provider-minio
+        examples:
+            - name: developer
+              manifest: |-
+                {
+                  "group_name": "${minio_iam_group.developer.name}",
+                  "policy_name": "${minio_iam_policy.test_policy.id}"
+                }
+              references:
+                group_name: minio_iam_group.developer.name
+                policy_name: minio_iam_policy.test_policy.id
+              dependencies:
+                minio_iam_group.developer: |-
+                    {
+                      "name": "developer"
+                    }
+                minio_iam_policy.test_policy: |-
+                    {
+                      "name": "state-terraform-s3",
+                      "policy": "{\n  \"Version\":\"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\":\"ListAllBucket\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\"s3:PutObject\"],\n      \"Principal\":\"*\",\n      \"Resource\": \"arn:aws:s3:::state-terraform-s3/*\"\n    }\n  ]\n}\n"
+                    }
+        argumentDocs:
+            group_name: (String) Name of group to attach policy to
+            id: (String) The ID of this resource.
+            policy_name: (String) Name of policy to attach to group
+        importStatements:
+            - |-
+              # IAM group policy attachments can be imported using the format: group-name/policy-name
+              terraform import minio_iam_group_policy_attachment.example group-name/policy-name
+    minio_iam_group_user_attachment:
+        subCategory: IAM
+        name: minio_iam_group_user_attachment
+        title: minio_iam_group_user_attachment Resource - terraform-provider-minio
+        examples:
+            - name: developer
+              manifest: |-
+                {
+                  "group_name": "${minio_iam_group.developer.name}",
+                  "user_name": "${minio_iam_user.user_one.name}"
+                }
+              references:
+                group_name: minio_iam_group.developer.name
+                user_name: minio_iam_user.user_one.name
+              dependencies:
+                minio_iam_group.developer: |-
+                    {
+                      "name": "developer"
+                    }
+                minio_iam_user.user_one: |-
+                    {
+                      "name": "test-user"
+                    }
+        argumentDocs:
+            group_name: (String) Name of group to attach user to
+            id: (String) The ID of this resource.
+            user_name: (String) Name of user
+        importStatements:
+            - |-
+              # IAM group user attachments can be imported using the format: group-name/user-name
+              terraform import minio_iam_group_user_attachment.example group-name/user-name
+    minio_iam_idp_ldap:
+        subCategory: IAM
+        description: Manages an LDAP/Active Directory identity provider configuration for MinIO.
+        name: minio_iam_idp_ldap
+        title: minio_iam_idp_ldap Resource - terraform-provider-minio
+        examples:
+            - name: default
+              manifest: |-
+                {
+                  "group_search_base_dn": "ou=groups,dc=example,dc=com",
+                  "group_search_filter": "(\u0026(objectclass=groupOfNames)(member=%d))",
+                  "lookup_bind_dn": "cn=readonly,dc=example,dc=com",
+                  "lookup_bind_password": "${var.ldap_bind_password}",
+                  "server_addr": "ldap.example.com:636",
+                  "user_dn_search_base_dn": "ou=users,dc=example,dc=com",
+                  "user_dn_search_filter": "(uid=%s)"
+                }
+              references:
+                lookup_bind_password: var.ldap_bind_password
+        argumentDocs:
+            enable: (Boolean) Whether this LDAP configuration is enabled.
+            group_search_base_dn: (String) Base DN for searching group entries (e.g., 'ou=groups,dc=example,dc=com').
+            group_search_filter: (String) LDAP filter for group membership lookup (e.g., '(&(objectclass=groupOfNames)(member=%d))').
+            id: (String) The ID of this resource.
+            lookup_bind_dn: (String) Distinguished name used to bind to the LDAP server for user/group lookups (e.g., 'cn=admin,dc=example,dc=com').
+            lookup_bind_password: (String, Sensitive) Password for the lookup bind DN. MinIO does not return this value on read; Terraform keeps the value from your configuration.
+            restart_required: (Boolean) Indicates whether a MinIO server restart is required for the configuration to take effect.
+            server_addr: (String) LDAP server address in host:port format (e.g., 'ldap.example.com:389').
+            server_insecure: (Boolean) Allow plain (non-TLS) LDAP connections. Not recommended for production.
+            starttls: (Boolean) Use STARTTLS to upgrade a plain LDAP connection to TLS.
+            tls_skip_verify: (Boolean) Disable TLS certificate verification. Not recommended for production.
+            user_dn_search_base_dn: (String) Base DN for searching user entries (e.g., 'ou=users,dc=example,dc=com').
+            user_dn_search_filter: (String) LDAP filter to locate a user by username (e.g., '(uid=%s)').
+        importStatements:
+            - terraform import minio_iam_idp_ldap.default ldap
+    minio_iam_idp_openid:
+        subCategory: IAM
+        description: Manages an OpenID Connect (OIDC) identity provider configuration for MinIO SSO.
+        name: minio_iam_idp_openid
+        title: minio_iam_idp_openid Resource - terraform-provider-minio
+        examples:
+            - name: default
+              manifest: |-
+                {
+                  "claim_name": "policy",
+                  "client_id": "my-minio-client",
+                  "client_secret": "${var.oidc_client_secret}",
+                  "config_url": "https://accounts.example.com/.well-known/openid-configuration",
+                  "display_name": "Example SSO",
+                  "scopes": "openid,email,profile"
+                }
+              references:
+                client_secret: var.oidc_client_secret
+            - name: keycloak
+              manifest: |-
+                {
+                  "claim_name": "policy",
+                  "client_id": "minio",
+                  "client_secret": "${var.keycloak_client_secret}",
+                  "comment": "Keycloak identity provider for MinIO",
+                  "config_url": "https://keycloak.example.com/realms/myrealm/.well-known/openid-configuration",
+                  "display_name": "Keycloak",
+                  "name": "keycloak",
+                  "scopes": "openid,email,profile"
+                }
+              references:
+                client_secret: var.keycloak_client_secret
+            - name: default_write_only
+              manifest: |-
+                {
+                  "claim_name": "policy",
+                  "client_id": "my-minio-client",
+                  "client_secret_wo": "${tostring(ephemeral.vault_kv_secret_v2.default_oidc_secret.data.client_secret)}",
+                  "client_secret_wo_version": 1,
+                  "config_url": "https://accounts.example.com/.well-known/openid-configuration",
+                  "display_name": "Example SSO",
+                  "scopes": "openid,email,profile"
+                }
+            - name: keycloak_write_only
+              manifest: |-
+                {
+                  "claim_name": "policy",
+                  "client_id": "minio",
+                  "client_secret_wo": "${tostring(ephemeral.vault_kv_secret_v2.keycloak_oidc_secret.data.client_secret)}",
+                  "client_secret_wo_version": 1,
+                  "comment": "Keycloak identity provider for MinIO",
+                  "config_url": "https://keycloak.example.com/realms/myrealm/.well-known/openid-configuration",
+                  "display_name": "Keycloak",
+                  "name": "keycloak",
+                  "scopes": "openid,email,profile"
+                }
+        argumentDocs:
+            claim_name: (String) JWT claim attribute used to identify the policy for the authenticated user. Defaults to 'policy'. Cannot be set together with role_policy.
+            claim_prefix: (String) Prefix to apply to JWT claim values when looking up policies. Cannot be set together with role_policy.
+            client_id: (String) OAuth2 client ID registered with the identity provider.
+            client_secret: (String, Sensitive) OAuth2 client secret registered with the identity provider. MinIO does not return this value on read; Terraform keeps the value from your configuration.
+            client_secret_wo: (String, Sensitive, Write-only) Write-only OAuth2 client secret for this OIDC configuration.
+            client_secret_wo_version: (Number) Version identifier for client_secret_wo. Change this value to trigger updates when using client_secret_wo.
+            comment: (String) Comment or description for this OIDC configuration.
+            config_url: (String) URL to the OpenID Connect discovery document (e.g., https://accounts.example.com/.well-known/openid-configuration).
+            display_name: (String) Display name for this identity provider shown on the MinIO login screen.
+            enable: (Boolean) Whether this OIDC configuration is enabled.
+            id: (String) The ID of this resource.
+            name: (String) Name for this OIDC configuration. Use '_' (default) for the primary configuration or any identifier for named configurations.
+            redirect_uri: (String) Redirect URI registered with the identity provider for the OAuth2 callback.
+            restart_required: (Boolean) Indicates whether a MinIO server restart is required for the configuration to take effect.
+            role_policy: (String) Policy for role-based OIDC access. When set, MinIO uses a role ARN approach and ignores claim_name/claim_prefix. Cannot be set together with claim_name or claim_prefix.
+            scopes: (String) Comma-separated list of OAuth2 scopes to request (e.g., 'openid,email,profile').
+        importStatements:
+            - |-
+              # Import the default configuration
+              terraform import minio_iam_idp_openid.default _
+
+              # Import a named configuration
+              terraform import minio_iam_idp_openid.keycloak keycloak
+    minio_iam_idp_plugin:
+        subCategory: IAM
+        description: 'Manages the MinIO identity_plugin configuration: an external HTTP service that authenticates the tokens sent to the AssumeRoleWithCustomToken STS API. MinIO sends a request to the plugin URL when the configuration is written and refuses it if the URL cannot be reached. The plugin takes effect after a server restart. Destroying the resource resets the stored configuration, but the running server keeps the plugin until the next restart.'
+        name: minio_iam_idp_plugin
+        title: minio_iam_idp_plugin Resource - terraform-provider-minio
+        examples:
+            - name: default
+              manifest: |-
+                {
+                  "auth_token": "Bearer ${var.plugin_token}",
+                  "comment": "Managed by Terraform",
+                  "role_id": "custom-idp",
+                  "role_policy": "readonly",
+                  "url": "https://idp-plugin.example.com/authenticate"
+                }
+        argumentDocs:
+            auth_token: (String, Sensitive) Value MinIO sends as the Authorization header to the plugin, for example Bearer <token>. MinIO does not return this value on read; Terraform keeps the value from your configuration.
+            comment: (String) Comment stored with the identity_plugin configuration.
+            id: (String) The ID of this resource.
+            restart_required: (Boolean) Whether a MinIO server restart is required for the configuration to take effect.
+            role_id: (String) Unique ID used to build the role ARN (arn:minio:iam:::role/idmp-<role_id>). When empty, MinIO derives it from a hash of the URL.
+            role_policy: (String) Comma-separated list of the policies applied to users the plugin authenticates.
+            url: (String) HTTP(S) endpoint of the identity plugin.
+        importStatements:
+            - terraform import minio_iam_idp_plugin.default identity_plugin
+    minio_iam_idp_tls:
+        subCategory: IAM
+        description: Manages the MinIO identity_tls configuration of the X.509 client certificate STS API (AssumeRoleWithCertificate). The STS API itself is turned on with the MINIO_IDENTITY_TLS_ENABLE environment variable on a server that serves TLS; this resource only sets whether client certificates are verified. The setting takes effect after a server restart. Destroying the resource resets the stored configuration to the defaults, but the running server keeps the old value until the next restart.
+        name: minio_iam_idp_tls
+        title: minio_iam_idp_tls Resource - terraform-provider-minio
+        examples:
+            - name: default
+              manifest: |-
+                {
+                  "comment": "Managed by Terraform",
+                  "skip_verify": false
+                }
+        argumentDocs:
+            comment: (String) Comment stored with the identity_tls configuration.
+            id: (String) The ID of this resource.
+            restart_required: (Boolean) Whether a MinIO server restart is required for the configuration to take effect.
+            skip_verify: (Boolean) Trust client certificates without verifying them. Any client can then obtain temporary credentials for any policy, including admin policies, so only use this for debugging or testing.
+        importStatements:
+            - terraform import minio_iam_idp_tls.default identity_tls
+    minio_iam_import:
+        subCategory: IAM
+        description: 'Imports an IAM configuration into the MinIO server (users, groups, policies, service accounts). Pair with data.minio_iam_export for cross-cluster migration or backup/restore. MinIO''s export embeds non-deterministic zip metadata, so chaining data.minio_iam_export -> minio_iam_import in the same root module shows drift on every plan even when IAM is unchanged. For stable plans, run export and import in separate states, or set lifecycle { ignore_changes = [iam_data] } once the initial import has succeeded. Delete is a no-op: MinIO does not provide a primitive to undo an import. To purge imported entities, manage them as individual minio_iam_* resources or remove them out-of-band.'
+        name: minio_iam_import
+        title: minio_iam_import Resource - terraform-provider-minio
+        examples:
+            - name: target_cluster
+              manifest: |-
+                {
+                  "iam_data": "${data.minio_iam_export.source_cluster.iam_data}",
+                  "provider": "${minio.target}"
+                }
+              references:
+                iam_data: data.minio_iam_export.source_cluster.iam_data
+                provider: minio.target
+        argumentDocs:
+            added_groups: (Number) Number of groups added by the last import.
+            added_policies: (Number) Number of policies added by the last import.
+            added_service_accounts: (Number) Number of service accounts added by the last import.
+            added_users: (Number) Number of users added by the last import.
+            failed_groups: (Number) Number of groups that failed to import.
+            failed_policies: (Number) Number of policies that failed to import.
+            failed_service_accounts: (Number) Number of service accounts that failed to import.
+            failed_users: (Number) Number of users that failed to import.
+            iam_data: (String, Sensitive) Base64-encoded zip archive produced by data.minio_iam_export.iam_data. Re-import is skipped when the decoded payload's SHA-256 matches the previously applied one.
+            id: (String) The ID of this resource.
+            removed_groups: (Number) Number of groups removed by the last import.
+            removed_policies: (Number) Number of policies removed by the last import (empty policies are pruned).
+            removed_service_accounts: (Number) Number of service accounts removed by the last import.
+            removed_users: (Number) Number of users removed by the last import.
+            sha256: (String) SHA-256 of the raw (decoded) payload that was last applied.
+            skipped_groups: (Number) Number of groups skipped by the last import.
+            skipped_policies: (Number) Number of policies skipped by the last import.
+            skipped_service_accounts: (Number) Number of service accounts skipped by the last import.
+            skipped_users: (Number) Number of users skipped by the last import.
+        importStatements: []
+    minio_iam_ldap_group_policy_attachment:
+        subCategory: IAM
+        description: Attaches LDAP group to a policy. Can be used against both built-in and user-defined policies.
+        name: minio_iam_ldap_group_policy_attachment
+        title: minio_iam_ldap_group_policy_attachment Resource - terraform-provider-minio
+        examples:
+            - name: developer
+              manifest: |-
+                {
+                  "group_dn": "CN=terraform-user,OU=Unit,DC=example,DC=com",
+                  "policy_name": "${minio_iam_policy.test_policy.id}"
+                }
+              references:
+                policy_name: minio_iam_policy.test_policy.id
+              dependencies:
+                minio_iam_policy.test_policy: |-
+                    {
+                      "name": "state-terraform-s3",
+                      "policy": "{\n  \"Version\":\"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\":\"ListAllBucket\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\"s3:PutObject\"],\n      \"Principal\":\"*\",\n      \"Resource\": \"arn:aws:s3:::state-terraform-s3/*\"\n    }\n  ]\n}\n"
+                    }
+            - name: admins
+              manifest: |-
+                {
+                  "group_dn": "CN=minioadmins-admins,OU=Unit,DC=example,DC=com",
+                  "policy_name": "consoleAdmin"
+                }
+              dependencies:
+                minio_iam_policy.test_policy: |-
+                    {
+                      "name": "state-terraform-s3",
+                      "policy": "{\n  \"Version\":\"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\":\"ListAllBucket\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\"s3:PutObject\"],\n      \"Principal\":\"*\",\n      \"Resource\": \"arn:aws:s3:::state-terraform-s3/*\"\n    }\n  ]\n}\n"
+                    }
+        argumentDocs:
+            group_dn: (String) The distinguished name (dn) of group to attach policy to
+            id: (String) The ID of this resource.
+            policy_name: (String) Name of policy to attach to group
+        importStatements:
+            - terraform import minio_iam_ldap_group_policy_attachment.example "cn=developers,ou=groups,dc=example,dc=com/policy-name"
+    minio_iam_ldap_user_policy_attachment:
+        subCategory: IAM
+        description: Attaches LDAP user to a policy. Can be used against both built-in and user-defined policies.
+        name: minio_iam_ldap_user_policy_attachment
+        title: minio_iam_ldap_user_policy_attachment Resource - terraform-provider-minio
+        examples:
+            - name: developer
+              manifest: |-
+                {
+                  "policy_name": "${minio_iam_policy.test_policy.id}",
+                  "user_dn": "CN=developer,OU=Unit,DC=example,DC=com"
+                }
+              references:
+                policy_name: minio_iam_policy.test_policy.id
+              dependencies:
+                minio_iam_policy.test_policy: |-
+                    {
+                      "name": "state-terraform-s3",
+                      "policy": "{\n  \"Version\":\"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\":\"ListAllBucket\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\"s3:PutObject\"],\n      \"Principal\":\"*\",\n      \"Resource\": \"arn:aws:s3:::state-terraform-s3/*\"\n    }\n  ]\n}\n"
+                    }
+            - name: admins
+              manifest: |-
+                {
+                  "policy_name": "consoleAdmin",
+                  "user_dn": "CN=admin,OU=Unit,DC=example,DC=com"
+                }
+              dependencies:
+                minio_iam_policy.test_policy: |-
+                    {
+                      "name": "state-terraform-s3",
+                      "policy": "{\n  \"Version\":\"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\":\"ListAllBucket\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\"s3:PutObject\"],\n      \"Principal\":\"*\",\n      \"Resource\": \"arn:aws:s3:::state-terraform-s3/*\"\n    }\n  ]\n}\n"
+                    }
+        argumentDocs:
+            id: (String) The ID of this resource.
+            policy_name: (String) Name of policy to attach to user
+            user_dn: (String) The dn of user to attach policy to
+        importStatements:
+            - terraform import minio_iam_ldap_user_policy_attachment.example "cn=john,ou=users,dc=example,dc=com/policy-name"
+    minio_iam_policy:
+        subCategory: IAM
+        name: minio_iam_policy
+        title: minio_iam_policy Resource - terraform-provider-minio
+        examples:
+            - name: test_policy
+              manifest: |-
+                {
+                  "name": "state-terraform-s3",
+                  "policy": "{\n  \"Version\":\"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\":\"ListAllBucket\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\"s3:PutObject\"],\n      \"Principal\":\"*\",\n      \"Resource\": \"arn:aws:s3:::state-terraform-s3/*\"\n    }\n  ]\n}\n"
+                }
+        argumentDocs:
+            id: (String) The ID of this resource.
+            name: (String) Name of the policy. Conflicts with name_prefix.
+            name_prefix: (String) Prefix to the generated policy name. Do not use with name.
+            policy: (String) Policy JSON string
+        importStatements:
+            - |-
+              # IAM policies can be imported using the policy name
+              terraform import minio_iam_policy.example policy-name
+    minio_iam_service_account:
+        subCategory: IAM
+        name: minio_iam_service_account
+        title: minio_iam_service_account Resource - terraform-provider-minio
+        examples:
+            - name: test_service_account
+              manifest: |-
+                {
+                  "target_user": "${minio_iam_user.test.name}"
+                }
+              references:
+                target_user: minio_iam_user.test.name
+              dependencies:
+                minio_iam_user.test: |-
+                    {
+                      "force_destroy": true,
+                      "name": "test",
+                      "tags": {
+                        "tag-key": "tag-value"
+                      }
+                    }
+            - name: test_service_account_write_only
+              manifest: |-
+                {
+                  "secret_key_wo": "${tostring(ephemeral.vault_kv_secret_v2.service_account_password.data.secret_key)}",
+                  "secret_key_wo_version": 1,
+                  "target_user": "${minio_iam_user.test.name}"
+                }
+              references:
+                target_user: minio_iam_user.test.name
+              dependencies:
+                minio_iam_user.test: |-
+                    {
+                      "force_destroy": true,
+                      "name": "test",
+                      "tags": {
+                        "tag-key": "tag-value"
+                      }
+                    }
+        argumentDocs:
+            access_key: (String) access key of service account
+            description: (String) Description of service account (256 bytes max), can't be cleared once set
+            disable_user: (Boolean) Disable service account
+            expiration: (String) Expiration of service account in RFC3339 format. Must be between NOW+15min & NOW+365d. If not set, the service account will not expire.
+            id: (String) The ID of this resource.
+            name: (String) Name of service account (32 bytes max), can't be cleared once set
+            policy: (String) policy of service account as encoded JSON string
+            secret_key: (String, Sensitive) secret key of service account
+            secret_key_wo: (String, Sensitive, Write-only) write-only secret key of service account
+            secret_key_wo_version: (Number) Version identifier for secret_key_wo. Change this value to trigger secret key rotation when using secret_key_wo.
+            status: (String)
+            target_user: (String) User the service account will be created for
+            update_secret: (Boolean) rotate secret key
+        importStatements:
+            - |-
+              # IAM service accounts can be imported using the access key ID
+              terraform import minio_iam_service_account.example AKIAIOSFODNN7EXAMPLE
+    minio_iam_user:
+        subCategory: IAM
+        name: minio_iam_user
+        title: minio_iam_user Resource - terraform-provider-minio
+        examples:
+            - name: test
+              manifest: |-
+                {
+                  "force_destroy": true,
+                  "name": "test",
+                  "tags": {
+                    "tag-key": "tag-value"
+                  }
+                }
+            - name: test_write_only
+              manifest: |-
+                {
+                  "force_destroy": true,
+                  "name": "test-write-only",
+                  "secret_wo": "${tostring(ephemeral.vault_kv_secret_v2.user_password.data.secret_key)}",
+                  "secret_wo_version": 1
+                }
+        argumentDocs:
+            disable_user: (Boolean) Disable user
+            force_destroy: (Boolean) Delete user even if it has non-Terraform-managed IAM access keys
+            id: (String) The ID of this resource.
+            name: (String) Name of the user
+            secret: (String, Sensitive) Secret key for the IAM user.
+            secret_wo: (String, Sensitive, Write-only) Write-only secret key for the IAM user.
+            secret_wo_version: (Number) Version identifier for secret_wo. Change this value to trigger rotation when using secret_wo.
+            status: (String) Status of the IAM user.
+            tags: (Map of String)
+            update_secret: (Boolean) Rotate Minio User Secret Key
+        importStatements:
+            - |-
+              # IAM users can be imported using the user name
+              terraform import minio_iam_user.example username
+    minio_iam_user_group_membership:
+        subCategory: IAM
+        name: minio_iam_user_group_membership
+        title: minio_iam_user_group_membership Resource - terraform-provider-minio
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "groups": [
+                    "${minio_iam_group.developers.name}",
+                    "${minio_iam_group.admins.name}"
+                  ],
+                  "user": "${minio_iam_user.user.name}"
+                }
+              references:
+                groups: minio_iam_group.developers.name
+                user: minio_iam_user.user.name
+              dependencies:
+                minio_iam_group.admins: |-
+                    {
+                      "name": "admins"
+                    }
+                minio_iam_group.developers: |-
+                    {
+                      "name": "developers"
+                    }
+                minio_iam_user.user: |-
+                    {
+                      "name": "example-user"
+                    }
+        argumentDocs:
+            groups: (Set of String) A list of IAM groups to add the user to
+            id: (String) The ID of this resource.
+            user: (String) The name of the IAM user
+        importStatements:
+            - terraform import minio_iam_user_group_membership.example example-user
+    minio_iam_user_policy_attachment:
+        subCategory: IAM
+        name: minio_iam_user_policy_attachment
+        title: minio_iam_user_policy_attachment Resource - terraform-provider-minio
+        examples:
+            - name: developer
+              manifest: |-
+                {
+                  "policy_name": "${minio_iam_policy.test_policy.id}",
+                  "user_name": "${minio_iam_user.test_user.id}"
+                }
+              references:
+                policy_name: minio_iam_policy.test_policy.id
+                user_name: minio_iam_user.test_user.id
+              dependencies:
+                minio_iam_policy.test_policy: |-
+                    {
+                      "name": "state-terraform-s3",
+                      "policy": "{\n  \"Version\":\"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\":\"ListAllBucket\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\"s3:PutObject\"],\n      \"Principal\":\"*\",\n      \"Resource\": \"arn:aws:s3:::state-terraform-s3/*\"\n    }\n  ]\n}\n"
+                    }
+                minio_iam_user.test_user: |-
+                    {
+                      "name": "test-user"
+                    }
+        argumentDocs:
+            id: (String) The ID of this resource.
+            policy_name: (String) Name of policy to attach to user
+            user_name: (String) Name of user
+        importStatements:
+            - |-
+              # IAM user policy attachments can be imported using the format: user-name/policy-name
+              terraform import minio_iam_user_policy_attachment.example user-name/policy-name
+    minio_ilm_policy:
+        subCategory: ILM
+        description: minio_ilm_policy handles lifecycle settings for a given minio_s3_bucket.
+        name: minio_ilm_policy
+        title: minio_ilm_policy Resource - terraform-provider-minio
+        examples:
+            - name: test_policy
+              manifest: |-
+                {
+                  "bucket": "${minio_s3_bucket.bucket.bucket}",
+                  "rule": [
+                    {
+                      "expiration": "90d",
+                      "filter": "documents/",
+                      "id": "rule1",
+                      "status": "Enabled",
+                      "tags": {
+                        "environment": "test",
+                        "type": "document"
+                      }
+                    },
+                    {
+                      "filter": "backups/",
+                      "id": "rule2",
+                      "status": "Disabled",
+                      "transition": [
+                        {
+                          "days": "30d",
+                          "storage_class": "GLACIER"
+                        }
+                      ]
+                    },
+                    {
+                      "filter": "archives/",
+                      "id": "rule3",
+                      "transition": [
+                        {
+                          "date": "2027-12-31",
+                          "storage_class": "STANDARD_IA"
+                        }
+                      ]
+                    },
+                    {
+                      "filter": "versioned-data/",
+                      "id": "rule4",
+                      "noncurrent_transition": [
+                        {
+                          "days": "45d",
+                          "newer_versions": 3,
+                          "storage_class": "GLACIER"
+                        }
+                      ]
+                    },
+                    {
+                      "filter": "old-versions/",
+                      "id": "rule5",
+                      "noncurrent_expiration": [
+                        {
+                          "days": "365d",
+                          "newer_versions": 5
+                        }
+                      ]
+                    },
+                    {
+                      "expiration": "180d",
+                      "filter": "logs/",
+                      "id": "rule6",
+                      "tags": {
+                        "retention": "short-term",
+                        "type": "logs"
+                      },
+                      "transition": [
+                        {
+                          "days": "60d",
+                          "storage_class": "STANDARD_IA"
+                        }
+                      ]
+                    },
+                    {
+                      "expired_object_delete_marker": true,
+                      "filter": "versioned/",
+                      "id": "rule7",
+                      "noncurrent_expiration": [
+                        {
+                          "days": "30d"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              references:
+                bucket: minio_s3_bucket.bucket.bucket
+              dependencies:
+                minio_s3_bucket.bucket: |-
+                    {
+                      "bucket": "bucket"
+                    }
+            - name: daily_cleanup
+              manifest: |-
+                {
+                  "bucket": "my-bucket",
+                  "rule": [
+                    {
+                      "expiration": "14d",
+                      "filter": "daily/",
+                      "id": "daily_cleanup"
+                    }
+                  ]
+                }
+            - name: weekly_cleanup
+              manifest: |-
+                {
+                  "bucket": "my-bucket",
+                  "rule": [
+                    {
+                      "expiration": "80d",
+                      "filter": "weekly/",
+                      "id": "weekly_cleanup"
+                    }
+                  ]
+                }
+            - name: my_bucket_lifecycle
+              manifest: |-
+                {
+                  "bucket": "my-bucket",
+                  "rule": [
+                    {
+                      "expiration": "14d",
+                      "filter": "daily/",
+                      "id": "daily_cleanup"
+                    },
+                    {
+                      "expiration": "80d",
+                      "filter": "weekly/",
+                      "id": "weekly_cleanup"
+                    }
+                  ]
+                }
+            - name: purge_delete_markers
+              manifest: |-
+                {
+                  "bucket": "versioned-bucket",
+                  "rule": [
+                    {
+                      "expiration": "365d",
+                      "id": "expire-after-one-year"
+                    },
+                    {
+                      "all_versions_expiration": [
+                        {
+                          "days": "1d",
+                          "delete_marker": true
+                        }
+                      ],
+                      "id": "purge-delete-markers"
+                    }
+                  ]
+                }
+        argumentDocs:
+            abort_incomplete_multipart_upload: '(Block List, Max: 1) Configuration for aborting incomplete multipart uploads. (see below for nested schema)'
+            all_versions_expiration: '(Block List, Max: 1) Expiration of all versions of an object: the AllVersionsExpiration action, MinIO AIStor only. One block sets one action; days and delete_marker fill its two fields, like the mc ilm rule add flags --purge-all-object-versions-days and --purge-all-object-versions-delete-marker do. (see below for nested schema)'
+            bucket: (String) Name of the bucket.
+            date: (String) Date after which objects are transitioned, in format 'YYYY-MM-DD'.
+            days: (String) Number of days, in format 'Nd' (at least 1d), as set by --purge-all-object-versions-days. Without delete_marker, all versions of an object, live objects included, are expired days after its latest version was created, and delete markers are not removed. With delete_marker = true, it is the delay after the delete marker was created.
+            days_after_initiation: (String) Number of days after which incomplete multipart uploads should be aborted, in format 'Nd'.
+            delete_marker: ', all versions of every object matching the rule, live objects included, are expired days after the latest version was created, and delete markers are not removed. days = "1d" in this mode empties the matching objects after one day.'
+            delete_marker = true: ', all versions of objects whose latest version is a delete marker are purged, the delete marker included, days after the delete marker was created. Objects whose latest version is not a delete marker are left alone. This is the setting that cleans up delete markers left behind by a time-based expiration on a versioned bucket.'
+            expiration: (String) Value may be duration (5d) or date (1970-01-01) to expire objects
+            expired_object_delete_marker: (Boolean) Whether to delete the delete marker when the object has a single version (i.e., all other versions have been expired by noncurrent_version_expiration_days).
+            filter: (String) Object key prefix to filter which objects the rule applies to.
+            id: (String) The ID of this resource.
+            newer_versions: (Number) Number of newer versions to retain.
+            noncurrent_expiration: '(Block List, Max: 1) Expiration configuration for noncurrent object versions. (see below for nested schema)'
+            noncurrent_transition: '(Block List, Max: 1) Transition configuration for noncurrent object versions. (see below for nested schema)'
+            rule: '(Block List, Min: 1) List of lifecycle rules. (see below for nested schema)'
+            status: (String) Status of the rule. Can be either 'Enabled' or 'Disabled'. Defaults to 'Enabled'.
+            storage_class: (String) Target storage class for noncurrent version transition.
+            tags: (Map of String) Key-value map of object tags to filter which objects the rule applies to.
+            transition: '(Block List, Max: 1) Transition configuration for current object versions. (see below for nested schema)'
+        importStatements:
+            - |-
+              # ILM policies can be imported using the bucket name
+              terraform import minio_ilm_policy.example bucket-name
+    minio_ilm_tier:
+        subCategory: ILM
+        description: Manages remote storage tiers for MinIO ILM (Information Lifecycle Management). Tiers allow transitioning objects to cheaper remote storage (S3, GCS, Azure, or another MinIO deployment) based on lifecycle rules.
+        name: minio_ilm_tier
+        title: minio_ilm_tier Resource - terraform-provider-minio
+        examples:
+            - name: s3_archive
+              manifest: |-
+                {
+                  "bucket": "archive-bucket",
+                  "endpoint": "s3.amazonaws.com",
+                  "name": "S3ARCHIVE",
+                  "prefix": "minio-data/",
+                  "region": "us-east-1",
+                  "s3_config": [
+                    {
+                      "access_key": "${var.aws_access_key}",
+                      "secret_key": "${var.aws_secret_key}",
+                      "storage_class": "GLACIER"
+                    }
+                  ],
+                  "type": "s3"
+                }
+              references:
+                s3_config.access_key: var.aws_access_key
+                s3_config.secret_key: var.aws_secret_key
+            - name: remote
+              manifest: |-
+                {
+                  "bucket": "tier-storage",
+                  "endpoint": "minio2.example.com",
+                  "minio_config": [
+                    {
+                      "access_key": "${var.remote_access_key}",
+                      "secret_key": "${var.remote_secret_key}"
+                    }
+                  ],
+                  "name": "REMOTEMINIO",
+                  "type": "minio"
+                }
+              references:
+                minio_config.access_key: var.remote_access_key
+                minio_config.secret_key: var.remote_secret_key
+            - name: azure
+              manifest: |-
+                {
+                  "azure_config": [
+                    {
+                      "account_key": "${var.azure_key}",
+                      "account_name": "${var.azure_account}"
+                    }
+                  ],
+                  "bucket": "archive-container",
+                  "name": "AZURECOOL",
+                  "type": "azure"
+                }
+              references:
+                azure_config.account_key: var.azure_key
+                azure_config.account_name: var.azure_account
+            - name: gcs
+              manifest: |-
+                {
+                  "bucket": "gcs-archive",
+                  "gcs_config": [
+                    {
+                      "credentials": "${var.gcs_credentials}",
+                      "storage_class": "NEARLINE"
+                    }
+                  ],
+                  "name": "GCSNEARLINE",
+                  "type": "gcs"
+                }
+              references:
+                gcs_config.credentials: var.gcs_credentials
+        argumentDocs:
+            access_key: (String) Access key for the remote MinIO instance.
+            account_key: (String, Sensitive) Azure storage account key.
+            account_name: (String) Azure storage account name.
+            azure_config: '(Block List, Max: 1) Configuration for Azure Blob Storage remote tier. Required when type is azure. (see below for nested schema)'
+            bucket: (String) Bucket name on the remote storage target.
+            credentials: (String, Sensitive) GCS service account credentials JSON.
+            endpoint: (String) Endpoint URL for the remote storage. Required for s3 and minio types.
+            force_new_credentials: (Boolean) Force credential update even when the server returns REDACTED values.
+            gcs_config: '(Block List, Max: 1) Configuration for Google Cloud Storage remote tier. Required when type is gcs. (see below for nested schema)'
+            id: (String) The ID of this resource.
+            minio_config: '(Block List, Max: 1) Configuration for MinIO remote tier. Required when type is minio. (see below for nested schema)'
+            name: (String) Unique name for this tier (e.g., S3TIER, GCSTIER). Must be uppercase.
+            prefix: (String) Object name prefix to use on the remote tier bucket.
+            region: (String) Region of the remote storage bucket.
+            s3_config: '(Block List, Max: 1) Configuration for S3 remote tier. Required when type is s3. (see below for nested schema)'
+            secret_key: (String, Sensitive) Secret key for the remote MinIO instance.
+            storage_class: (String) Azure storage tier (e.g., Hot, Cool, Archive).
+            type: '(String) Remote storage type: s3, minio, gcs, or azure.'
+        importStatements:
+            - terraform import minio_ilm_tier.example TIERNAME
+    minio_kms_key:
+        subCategory: Server
+        name: minio_kms_key
+        title: minio_kms_key Resource - terraform-provider-minio
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "key_id": "my-encryption-key"
+                }
+        argumentDocs:
+            id: (String) The ID of this resource.
+            key_id: (String) KMS key ID
+        importStatements:
+            - |-
+              # KMS keys can be imported using the key name
+              terraform import minio_kms_key.example key-name
+    minio_lambda_webhook:
+        subCategory: Server
+        description: Manages a MinIO lambda webhook target. MinIO calls the endpoint for S3 Object Lambda requests (GetObject with the lambdaArn parameter set to arn:minio:s3-object-lambda:REGION:NAME:webhook) and returns the endpoint's response instead of the stored object. MinIO checks that the endpoint of every enabled lambda target answers when a lambda target is written. A new or changed target takes effect after a server restart.
+        name: minio_lambda_webhook
+        title: minio_lambda_webhook Resource - terraform-provider-minio
+        examples:
+            - name: transform
+              manifest: |-
+                {
+                  "auth_token": "${var.lambda_token}",
+                  "comment": "Object transformation function",
+                  "endpoint": "https://lambda.example.com/transform",
+                  "name": "transform"
+                }
+              references:
+                auth_token: var.lambda_token
+            - name: redact
+              manifest: |-
+                {
+                  "client_cert": "/etc/minio/certs/lambda-client.crt",
+                  "client_key": "/etc/minio/certs/lambda-client.key",
+                  "endpoint": "https://redact.example.com/",
+                  "name": "redact"
+                }
+        argumentDocs:
+            auth_token: (String, Sensitive) Authorization token for the endpoint. A single word is sent as Bearer <token>, a value of two words (such as Basic <credentials>) is sent as is. MinIO does not return this value on read.
+            client_cert: (String) Path, on the MinIO server, to the X.509 client certificate for mTLS authentication.
+            client_key: (String, Sensitive) Path, on the MinIO server, to the X.509 private key for mTLS authentication.
+            comment: (String) Comment or description for this lambda target.
+            enable: (Boolean) Whether this lambda target is enabled. MinIO only checks the endpoint of an enabled target.
+            endpoint: (String) HTTP(S) endpoint of the lambda function.
+            id: (String) The ID of this resource.
+            name: (String) Target name, the NAME part of the target's ARN. It cannot contain ':' or whitespace, which would split the ARN and the config key.
+            restart_required: (Boolean) Indicates whether a MinIO server restart is required.
+        importStatements:
+            - terraform import minio_lambda_webhook.transform transform
+    minio_logger_webhook:
+        subCategory: Server
+        description: Manages a logger webhook target for MinIO system log forwarding. Logger webhooks send server log events to HTTP endpoints for centralized logging.
+        name: minio_logger_webhook
+        title: minio_logger_webhook Resource - terraform-provider-minio
+        examples:
+            - name: splunk
+              manifest: |-
+                {
+                  "auth_token": "${var.splunk_token}",
+                  "batch_size": 100,
+                  "endpoint": "https://splunk.example.com:8088/services/collector",
+                  "name": "splunk"
+                }
+              references:
+                auth_token: var.splunk_token
+        argumentDocs:
+            auth_token: (String, Sensitive) Authentication token for the endpoint.
+            batch_size: (Number) Number of log events per batch.
+            client_cert: (String) Path to X.509 client certificate for mTLS.
+            client_key: (String, Sensitive) Path to X.509 private key for mTLS.
+            comment: (String) Comment or description for this notification target.
+            enable: (Boolean) Whether this notification target is enabled.
+            endpoint: (String) HTTP(S) endpoint URL to send log events to.
+            http_timeout: (String) Timeout for each request, at least 1s; MinIO seeds 5s. First available in MinIO RELEASE.2024-09-13T20-26-02Z for minio_logger_webhook and RELEASE.2024-09-22T00-33-43Z for minio_audit_webhook.
+            id: (String) The ID of this resource.
+            max_retry: (Number) Retries before an undelivered batch is dropped; 0 retries forever. First available in MinIO RELEASE.2024-09-09T16-59-28Z.
+            name: (String) Target name identifier.
+            proxy: (String) Proxy URL for the webhook endpoint.
+            queue_dir: (String) Directory path for persistent event store when the target is offline.
+            queue_limit: '(Number, Deprecated) Deprecated: use ''queue_size'' instead.'
+            queue_size: (Number) Maximum number of undelivered events to queue.
+            restart_required: (Boolean) Indicates whether a MinIO server restart is required.
+            retry_interval: (String) Pause between retries, at most 1m; MinIO seeds 3s. First available in MinIO RELEASE.2024-09-09T16-59-28Z.
+        importStatements:
+            - terraform import minio_logger_webhook.example example-id
+    minio_notify_amqp:
+        subCategory: Notifications
+        description: Manages an AMQP/RabbitMQ notification target for MinIO bucket event notifications.
+        name: minio_notify_amqp
+        title: minio_notify_amqp Resource - terraform-provider-minio
+        examples:
+            - name: events
+              manifest: |-
+                {
+                  "durable": true,
+                  "exchange": "minio-events",
+                  "exchange_type": "fanout",
+                  "name": "rabbitmq",
+                  "routing_key": "bucketevents",
+                  "url": "amqp://user:password@rabbitmq.example.com:5672"
+                }
+        argumentDocs:
+            auto_deleted: (Boolean) Whether the queue is auto-deleted when the last consumer unsubscribes.
+            comment: (String) Comment or description for this notification target.
+            delivery_mode: '(Number) AMQP delivery mode: 1 for non-persistent, 2 for persistent.'
+            durable: (Boolean) Whether the AMQP queue is durable (survives broker restart).
+            enable: (Boolean) Whether this notification target is enabled.
+            exchange: (String) AMQP exchange name.
+            exchange_type: (String) AMQP exchange type (e.g., 'direct', 'fanout', 'topic', 'headers').
+            id: (String) The ID of this resource.
+            internal: (Boolean) Whether the exchange is internal.
+            mandatory: (Boolean) Whether to set the mandatory flag on published messages.
+            name: (String) Target name identifier.
+            no_wait: (Boolean) Whether to set the no-wait flag on queue declaration.
+            publisher_confirms: (Boolean) Whether MinIO waits for the broker to confirm each published message and treats a rejected publish as an error. Use it together with queue_dir for guaranteed delivery. Requires MinIO RELEASE.2021-06-17T00-10-46Z or newer.
+            queue_dir: (String) Directory path for persistent event store when the target is offline.
+            queue_limit: (Number) Maximum number of undelivered messages to queue.
+            restart_required: (Boolean) Indicates whether a MinIO server restart is required.
+            routing_key: (String) AMQP routing key for message delivery.
+            url: (String, Sensitive) AMQP connection URL (e.g., 'amqp://user:pass@host:5672'). Read back from the server.
+        importStatements:
+            - terraform import minio_notify_amqp.example target-name
+    minio_notify_elasticsearch:
+        subCategory: Notifications
+        description: Manages an Elasticsearch notification target for MinIO bucket event notifications.
+        name: minio_notify_elasticsearch
+        title: minio_notify_elasticsearch Resource - terraform-provider-minio
+        examples:
+            - name: events
+              manifest: |-
+                {
+                  "format": "namespace",
+                  "index": "minio-events",
+                  "name": "primary",
+                  "password": "${var.es_password}",
+                  "url": "https://elasticsearch.example.com:9200",
+                  "username": "elastic"
+                }
+              references:
+                password: var.es_password
+        argumentDocs:
+            comment: (String) Comment or description for this notification target.
+            enable: (Boolean) Whether this notification target is enabled.
+            format: '(String) Output format for event records: ''namespace'' or ''access''.'
+            id: (String) The ID of this resource.
+            index: (String) Name of the Elasticsearch index for event records.
+            name: (String) Target name identifier.
+            password: (String, Sensitive) Password for Elasticsearch authentication. MinIO does not return this value on read; Terraform keeps the value from your configuration.
+            queue_dir: (String) Directory path for persistent event store when the target is offline.
+            queue_limit: (Number) Maximum number of undelivered messages to queue.
+            restart_required: (Boolean) Indicates whether a MinIO server restart is required.
+            url: (String, Sensitive) Elasticsearch server URL (e.g., 'http://localhost:9200'). Read back from the server.
+            username: (String) Username for Elasticsearch authentication.
+        importStatements:
+            - terraform import minio_notify_elasticsearch.example target-name
+    minio_notify_kafka:
+        subCategory: Notifications
+        description: Manages a Kafka notification target for MinIO bucket event notifications.
+        name: minio_notify_kafka
+        title: minio_notify_kafka Resource - terraform-provider-minio
+        examples:
+            - name: events
+              manifest: |-
+                {
+                  "brokers": "kafka1:9092,kafka2:9092,kafka3:9092",
+                  "name": "primary",
+                  "sasl": true,
+                  "sasl_mechanism": "plain",
+                  "sasl_password": "${var.kafka_password}",
+                  "sasl_username": "minio",
+                  "tls": true,
+                  "topic": "minio-bucket-events"
+                }
+              references:
+                sasl_password: var.kafka_password
+        argumentDocs:
+            batch_commit_timeout: (String) How long a partly filled batch waits before it is committed; 0s means 30s. Only used when queue_dir is set and batch_size is above 1; the plan rejects a value above 0s without queue_dir or with batch_size of 1 or less. First available in MinIO RELEASE.2024-09-09T16-59-28Z.
+            batch_size: (Number) Number of messages to batch before sending to Kafka.
+            brokers: (String) Comma-separated list of Kafka broker addresses (e.g., 'host1:9092,host2:9092').
+            client_tls_cert: (String) Path to the client TLS certificate for mTLS authentication.
+            client_tls_key: (String, Sensitive) Path to the client TLS private key.
+            comment: (String) Comment or description for this notification target.
+            compression_codec: '(String) Producer compression codec: none, snappy, gzip, lz4 or zstd. First available in MinIO RELEASE.2023-12-02T10-51-33Z. Set compression_level with it: a codec without a level means level 0, which for gzip is no compression.'
+            compression_level: (Number) Compression level for compression_codec. MinIO turns a value it cannot parse into 0. gzip accepts -2 to 9, where -1 is the library default. First available in MinIO RELEASE.2023-12-02T10-51-33Z.
+            enable: (Boolean) Whether this notification target is enabled.
+            id: (String) The ID of this resource.
+            name: (String) Target name identifier.
+            queue_dir: (String) Directory path for persistent event store when the target is offline.
+            queue_limit: (Number) Maximum number of undelivered messages to queue.
+            restart_required: (Boolean) Indicates whether a MinIO server restart is required.
+            sasl: (Boolean) Whether to enable SASL authentication for the Kafka connection.
+            sasl_mechanism: '(String) SASL authentication mechanism: ''plain'', ''scram-sha-256'', or ''scram-sha-512''. Only used when sasl is true.'
+            sasl_password: (String, Sensitive) SASL password for Kafka authentication. Only used when sasl is true. MinIO does not return this value on read; Terraform keeps the value from your configuration.
+            sasl_username: (String) SASL username for Kafka authentication. Only used when sasl is true.
+            tls: (Boolean) Whether to enable TLS for the Kafka connection.
+            tls_client_auth: (Number) TLS client authentication type (0=NoClientCert, 1=RequestClientCert, etc.).
+            tls_skip_verify: (Boolean) Whether to skip TLS certificate verification.
+            topic: (String) Kafka topic to publish event notifications to.
+            version: (String) Kafka cluster version (e.g., '2.8.0').
+        importStatements:
+            - terraform import minio_notify_kafka.example target-name
+    minio_notify_mqtt:
+        subCategory: Notifications
+        description: Manages an MQTT notification target for MinIO bucket event notifications.
+        name: minio_notify_mqtt
+        title: minio_notify_mqtt Resource - terraform-provider-minio
+        examples:
+            - name: iot
+              manifest: |-
+                {
+                  "broker": "tcp://mqtt.example.com:1883",
+                  "name": "iot",
+                  "password": "${var.mqtt_password}",
+                  "qos": 1,
+                  "topic": "minio/events",
+                  "username": "minio"
+                }
+              references:
+                password: var.mqtt_password
+        argumentDocs:
+            broker: (String) MQTT broker URL (e.g., 'tcp://host:1883').
+            comment: (String) Comment or description for this notification target.
+            enable: (Boolean) Whether this notification target is enabled.
+            id: (String) The ID of this resource.
+            keep_alive_interval: (String) MQTT keep-alive interval duration (e.g., '10s').
+            name: (String) Target name identifier.
+            password: (String, Sensitive) Password for MQTT broker authentication. MinIO does not return this value on read; Terraform keeps the value from your configuration.
+            qos: '(Number) MQTT Quality of Service level: 0 (at most once), 1 (at least once), or 2 (exactly once).'
+            queue_dir: (String) Directory path for persistent event store when the target is offline.
+            queue_limit: (Number) Maximum number of undelivered messages to queue.
+            reconnect_interval: (String) MQTT reconnect interval duration (e.g., '5s').
+            restart_required: (Boolean) Indicates whether a MinIO server restart is required.
+            topic: (String) MQTT topic to publish event notifications to.
+            username: (String) Username for MQTT broker authentication.
+        importStatements:
+            - terraform import minio_notify_mqtt.example target-name
+    minio_notify_mysql:
+        subCategory: Notifications
+        description: Manages a MySQL notification target for MinIO bucket event notifications.
+        name: minio_notify_mysql
+        title: minio_notify_mysql Resource - terraform-provider-minio
+        examples:
+            - name: events
+              manifest: |-
+                {
+                  "connection_string": "user:password@tcp(mysql.example.com:3306)/minio_events",
+                  "format": "namespace",
+                  "name": "primary",
+                  "table": "bucket_events"
+                }
+        argumentDocs:
+            comment: (String) Comment or description for this notification target.
+            connection_string: (String, Sensitive) MySQL DSN connection string (e.g., 'user:password@tcp(host:port)/database'). Stored on the server as the dsn_string key.
+            enable: (Boolean) Whether this notification target is enabled.
+            format: '(String) Output format for event records: ''namespace'' or ''access''.'
+            id: (String) The ID of this resource.
+            max_open_connections: (Number) Maximum number of open connections to the MySQL database.
+            name: (String) Target name identifier.
+            queue_dir: (String) Directory path for persistent event store when the target is offline.
+            queue_limit: (Number) Maximum number of undelivered messages to queue.
+            restart_required: (Boolean) Indicates whether a MinIO server restart is required.
+            table: (String) MySQL table name for storing event records.
+        importStatements:
+            - terraform import minio_notify_mysql.example target-name
+    minio_notify_nats:
+        subCategory: Notifications
+        description: Manages a NATS notification target for MinIO bucket event notifications.
+        name: minio_notify_nats
+        title: minio_notify_nats Resource - terraform-provider-minio
+        examples:
+            - name: events
+              manifest: |-
+                {
+                  "address": "nats.example.com:4222",
+                  "jetstream": true,
+                  "name": "primary",
+                  "password": "${var.nats_password}",
+                  "subject": "minio.events",
+                  "username": "minio"
+                }
+              references:
+                password: var.nats_password
+        argumentDocs:
+            address: (String) NATS server address (e.g., 'nats://localhost:4222').
+            cert_authority: (String) Path to the certificate authority file for TLS verification.
+            client_cert: (String) Path to the client certificate for mTLS authentication.
+            client_key: (String, Sensitive) Path to the client private key for mTLS authentication.
+            comment: (String) Comment or description for this notification target.
+            enable: (Boolean) Whether this notification target is enabled.
+            id: (String) The ID of this resource.
+            jetstream: (Boolean) Whether to enable JetStream support for NATS.
+            name: (String) Target name identifier.
+            password: (String, Sensitive) Password for NATS authentication. MinIO does not return this value on read; Terraform keeps the value from your configuration.
+            ping_interval: (String) Duration interval between NATS ping requests (e.g., '0s').
+            queue_dir: (String) Directory path for persistent event store when the target is offline.
+            queue_limit: (Number) Maximum number of undelivered messages to queue.
+            restart_required: (Boolean) Indicates whether a MinIO server restart is required.
+            streaming: (Boolean) Whether to enable NATS Streaming (STAN) mode.
+            streaming_async: (Boolean) Whether to enable asynchronous publishing for NATS Streaming.
+            streaming_cluster_id: (String) Cluster ID for NATS Streaming.
+            streaming_max_pub_acks_in_flight: (Number) Maximum number of unacknowledged messages in flight for NATS Streaming.
+            subject: (String) NATS subject to publish notifications to.
+            tls: (Boolean) Whether to enable TLS for the NATS connection.
+            tls_skip_verify: (Boolean) Whether to skip TLS certificate verification.
+            token: (String, Sensitive) Token for NATS authentication. MinIO does not return this value on read; Terraform keeps the value from your configuration.
+            user_credentials: '(String, Deprecated) Deprecated: MinIO has no NATS user credentials setting, so this value is ignored.'
+            username: (String) Username for NATS authentication.
+        importStatements:
+            - terraform import minio_notify_nats.example target-name
+    minio_notify_nsq:
+        subCategory: Notifications
+        description: Manages an NSQ notification target for MinIO bucket event notifications.
+        name: minio_notify_nsq
+        title: minio_notify_nsq Resource - terraform-provider-minio
+        examples:
+            - name: events
+              manifest: |-
+                {
+                  "name": "primary",
+                  "nsqd_address": "nsqd.example.com:4150",
+                  "topic": "minio-events"
+                }
+        argumentDocs:
+            comment: (String) Comment or description for this notification target.
+            enable: (Boolean) Whether this notification target is enabled.
+            id: (String) The ID of this resource.
+            name: (String) Target name identifier.
+            nsqd_address: (String) NSQ daemon address (e.g., 'localhost:4150').
+            queue_dir: (String) Directory path for persistent event store when the target is offline.
+            queue_limit: (Number) Maximum number of undelivered messages to queue.
+            restart_required: (Boolean) Indicates whether a MinIO server restart is required.
+            tls: (Boolean) Whether to enable TLS for the NSQ connection.
+            tls_skip_verify: (Boolean) Whether to skip TLS certificate verification.
+            topic: (String) NSQ topic to publish notifications to.
+        importStatements:
+            - terraform import minio_notify_nsq.example target-name
+    minio_notify_postgres:
+        subCategory: Notifications
+        description: Manages a PostgreSQL notification target for MinIO bucket event notifications.
+        name: minio_notify_postgres
+        title: minio_notify_postgres Resource - terraform-provider-minio
+        examples:
+            - name: events
+              manifest: |-
+                {
+                  "connection_string": "host=postgres.example.com port=5432 dbname=minio_events user=minio password=secret sslmode=disable",
+                  "format": "namespace",
+                  "name": "primary",
+                  "table": "bucket_events"
+                }
+        argumentDocs:
+            comment: (String) Comment or description for this notification target.
+            connection_string: (String, Sensitive) PostgreSQL connection string (e.g., 'host=localhost port=5432 dbname=minio user=minio password=secret sslmode=disable'). Read back from the server.
+            enable: (Boolean) Whether this notification target is enabled.
+            format: '(String) Output format for event records: ''namespace'' or ''access''.'
+            id: (String) The ID of this resource.
+            max_open_connections: (Number) Maximum number of open connections to the PostgreSQL database.
+            name: (String) Target name identifier.
+            queue_dir: (String) Directory path for persistent event store when the target is offline.
+            queue_limit: (Number) Maximum number of undelivered messages to queue.
+            restart_required: (Boolean) Indicates whether a MinIO server restart is required.
+            table: (String) Name of the PostgreSQL table for event records.
+        importStatements:
+            - terraform import minio_notify_postgres.example target-name
+    minio_notify_redis:
+        subCategory: Notifications
+        description: Manages a Redis notification target for MinIO bucket event notifications.
+        name: minio_notify_redis
+        title: minio_notify_redis Resource - terraform-provider-minio
+        examples:
+            - name: events
+              manifest: |-
+                {
+                  "address": "redis.example.com:6379",
+                  "format": "namespace",
+                  "key": "minio-events",
+                  "name": "primary",
+                  "password": "${var.redis_password}"
+                }
+              references:
+                password: var.redis_password
+        argumentDocs:
+            address: (String) Redis server address (e.g., 'localhost:6379').
+            comment: (String) Comment or description for this notification target.
+            enable: (Boolean) Whether this notification target is enabled.
+            format: '(String) Output format for event records: ''namespace'' or ''access''.'
+            id: (String) The ID of this resource.
+            key: (String) Redis key name used to store or publish event records.
+            name: (String) Target name identifier.
+            password: (String, Sensitive) Password for Redis authentication. MinIO does not return this value on read; Terraform keeps the value from your configuration.
+            queue_dir: (String) Directory path for persistent event store when the target is offline.
+            queue_limit: (Number) Maximum number of undelivered messages to queue.
+            restart_required: (Boolean) Indicates whether a MinIO server restart is required.
+            user: (String) Username for Redis ACL authentication.
+        importStatements:
+            - terraform import minio_notify_redis.example target-name
+    minio_notify_webhook:
+        subCategory: Notifications
+        description: Manages a webhook notification target for MinIO bucket event notifications. Webhook targets receive bucket events (object created, deleted, etc.) via HTTP POST requests.
+        name: minio_notify_webhook
+        title: minio_notify_webhook Resource - terraform-provider-minio
+        examples:
+            - name: primary
+              manifest: |-
+                {
+                  "auth_token": "${var.webhook_token}",
+                  "endpoint": "https://webhook.example.com/minio-events",
+                  "name": "primary",
+                  "queue_limit": 100000
+                }
+              references:
+                auth_token: var.webhook_token
+              dependencies:
+                minio_s3_bucket_notification.events: |-
+                    {
+                      "bucket": "my-bucket",
+                      "depends_on": [
+                        "${minio_notify_webhook.primary}"
+                      ],
+                      "queue": [
+                        {
+                          "events": [
+                            "s3:ObjectCreated:*",
+                            "s3:ObjectRemoved:*"
+                          ],
+                          "queue_arn": "arn:minio:sqs::primary:webhook"
+                        }
+                      ]
+                    }
+            - name: backup
+              manifest: |-
+                {
+                  "comment": "Backup webhook with persistent queue",
+                  "endpoint": "https://backup.example.com/events",
+                  "name": "backup",
+                  "queue_dir": "/opt/minio/events/backup"
+                }
+              dependencies:
+                minio_s3_bucket_notification.events: |-
+                    {
+                      "bucket": "my-bucket",
+                      "depends_on": [
+                        "${minio_notify_webhook.primary}"
+                      ],
+                      "queue": [
+                        {
+                          "events": [
+                            "s3:ObjectCreated:*",
+                            "s3:ObjectRemoved:*"
+                          ],
+                          "queue_arn": "arn:minio:sqs::primary:webhook"
+                        }
+                      ]
+                    }
+        argumentDocs:
+            auth_token: (String, Sensitive) Authentication token for the webhook endpoint. MinIO does not return this value on read.
+            client_cert: (String) Path to the X.509 client certificate for mTLS authentication.
+            client_key: (String, Sensitive) Path to the X.509 private key for mTLS authentication.
+            comment: (String) Comment or description for this notification target.
+            enable: (Boolean) Whether this notification target is enabled.
+            endpoint: (String) HTTP(S) endpoint URL to send bucket event notifications to.
+            id: (String) The ID of this resource.
+            name: (String) Target name identifier.
+            queue_dir: (String) Directory path for persistent event store when the target is offline.
+            queue_limit: (Number) Maximum number of undelivered messages to queue.
+            restart_required: (Boolean) Indicates whether a MinIO server restart is required.
+        importStatements:
+            - terraform import minio_notify_webhook.primary primary
+    minio_pool_decommission:
+        subCategory: Server
+        description: 'Decommissions a storage pool from a MinIO cluster. WARNING: this is a destructive and irreversible operation — once decommission completes, the pool and the data on it cannot be recovered via Terraform. Ensure all data has been migrated before applying. Create returns as soon as MinIO accepts the request; the decommission then runs asynchronously on the server. Refresh the resource (or read the minio_pool_status data source) to observe progress in the state and status attributes. Destroying the resource cancels a decommission that is still in progress. A decommission that completed, failed or was canceled is left as it is, and so is a pool already removed from the cluster. After a completed decommission, remove the pool from the command line of every MinIO server and restart them.'
+        name: minio_pool_decommission
+        title: minio_pool_decommission Resource - terraform-provider-minio
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "pool_index": 1
+                }
+        argumentDocs:
+            id: (String) The ID of this resource.
+            pool_index: (Number) Pool ID to decommission, as reported by the index attribute of the minio_pool_status data source.
+            started_at: (String) RFC3339 timestamp when decommission started. Empty when imported after the pool has already been removed.
+            state: '(String) Current state of the decommission: decommissioning, decommissioned, canceled, or failed.'
+            status: (String) JSON-marshalled MinIO PoolDecommissionInfo snapshot, or an empty string when the pool has already been removed from the cluster.
+        importStatements: []
+    minio_pool_rebalance:
+        subCategory: Server
+        description: Starts a MinIO storage pool rebalance operation. Destroying the resource stops the rebalance. Only one rebalance can be in progress per cluster.
+        name: minio_pool_rebalance
+        title: minio_pool_rebalance Resource - terraform-provider-minio
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "triggers": {
+                    "reason": "add-drive"
+                  }
+                }
+        argumentDocs:
+            id: (String) The ID of this resource.
+            started_at: (String) RFC3339 timestamp when the rebalance operation was started.
+            status: (String) JSON-marshalled rebalance status snapshot, or 'stopped' when no rebalance is in progress.
+            triggers: (Map of String) Map of arbitrary strings that, when changed, will force re-creation of the resource.
+        importStatements: []
+    minio_prometheus_bearer_token:
+        subCategory: Server
+        description: Manages MinIO Prometheus bearer tokens for metrics authentication. Bearer tokens are JWTs signed with MinIO credentials that authenticate requests to Prometheus metrics endpoints. Each metric type (cluster, node, bucket, resource) can have its own token. Tokens are generated locally using the provider's access and secret keys, so no API call is needed to create them. The token is valid for the specified duration from creation time.
+        name: minio_prometheus_bearer_token
+        title: minio_prometheus_bearer_token Resource - terraform-provider-minio
+        examples:
+            - name: cluster
+              manifest: |-
+                {
+                  "expires_in": "24h",
+                  "metric_type": "cluster"
+                }
+            - name: node
+              manifest: |-
+                {
+                  "expires_in": "168h",
+                  "metric_type": "node"
+                }
+            - name: bucket
+              manifest: |-
+                {
+                  "expires_in": "720h",
+                  "limit": 2160,
+                  "metric_type": "bucket"
+                }
+            - name: resource
+              manifest: |-
+                {
+                  "expires_in": "87600h",
+                  "metric_type": "resource"
+                }
+            - name: cluster_metrics
+              manifest: |-
+                {
+                  "expires_in": "24h",
+                  "metric_type": "cluster"
+                }
+        argumentDocs:
+            expires_in: '(String) Token expiry duration in whole hours only (e.g., 24h, 87600h). Go time.Duration formats like 24h30m or units such as m/s are not supported. Default: 87600h (10 years)'
+            id: (String) The ID of this resource.
+            limit: '(Number) Maximum token expiry in hours. Default: 876000 (100 years)'
+            metric_type: '(String) Type of metrics to authenticate. Valid values: cluster, node, bucket, resource'
+            terraform destroy: only removes the token from state. The token itself stays valid until it expires. To invalidate every token at once, rotate the credentials it was signed with.
+            token: (String, Sensitive) Generated JWT bearer token for the metrics endpoint
+            token_expiry: (String) Expiry timestamp of the token in RFC3339 format
+        importStatements: []
+    minio_s3_bucket:
+        subCategory: S3 Buckets
+        name: minio_s3_bucket
+        title: minio_s3_bucket Resource - terraform-provider-minio
+        examples:
+            - name: state_terraform_s3
+              manifest: |-
+                {
+                  "acl": "public",
+                  "bucket": "state-terraform-s3"
+                }
+            - name: temporary_data
+              manifest: |-
+                {
+                  "acl": "private",
+                  "bucket": "temporary-data",
+                  "force_destroy": true
+                }
+            - name: customer
+              manifest: |-
+                {
+                  "acl": "private",
+                  "bucket_prefix": "customer-"
+                }
+            - name: globally_unique_bucket
+              manifest: |-
+                {
+                  "acl": "private",
+                  "bucket_prefix": "globally-unique-bucket-"
+                }
+            - name: data_lake
+              manifest: |-
+                {
+                  "bucket": "my-data-lake",
+                  "tags": {
+                    "CostCenter": "12345",
+                    "Environment": "production",
+                    "Team": "data-engineering"
+                  }
+                }
+            - name: customer
+              manifest: |-
+                {
+                  "bucket": "${var.customer_name}"
+                }
+              references:
+                bucket: var.customer_name
+            - name: customer
+              manifest: |-
+                {
+                  "bucket_prefix": "${var.customer_name}-"
+                }
+        argumentDocs:
+            acl: '(String) Bucket''s Access Control List (default: private)'
+            arn: (String) ARN of the bucket
+            bucket: (String) Name of the bucket
+            bucket_domain_name: (String) The bucket domain name
+            bucket_prefix: (String) Prefix of the bucket. Only used during bucket creation; ignored for existing resources.
+            force_destroy: (Boolean) A boolean that indicates all objects (including locked objects) should be deleted from the bucket so that the bucket can be destroyed without error. These objects are not recoverable.
+            id: (String) The ID of this resource.
+            object_locking: '(Boolean) Enable object locking for the bucket at creation time; cannot be enabled or disabled on an existing bucket (default: false)'
+            quota: (Number) Quota of the bucket
+            skip_bucket_tagging = true: in the provider configuration to disable tagging operations and prevent errors.
+            tags: (Map of String) A map of tags to assign to the bucket
+            tags = {}: 'explicitly. Omitting the tags argument no longer clears existing tags: tags is a computed attribute, so Terraform retains the last known value to avoid perpetual drift during refresh-only plans.'
+        importStatements:
+            - |-
+              # S3 buckets can be imported using the bucket name
+              terraform import minio_s3_bucket.example bucket-name
+    minio_s3_bucket_anonymous_access:
+        subCategory: S3 Buckets
+        description: Manage anonymous access to an existing MinIO bucket using canned access types or fully custom JSON policies.
+        name: minio_s3_bucket_anonymous_access
+        title: minio_s3_bucket_anonymous_access Resource - terraform-provider-minio
+        examples:
+            - name: read_only
+              manifest: |-
+                {
+                  "access_type": "public-read",
+                  "bucket": "${minio_s3_bucket.example.id}"
+                }
+              references:
+                bucket: minio_s3_bucket.example.id
+              dependencies:
+                minio_s3_bucket.example: |-
+                    {
+                      "bucket": "public-assets"
+                    }
+            - name: custom
+              manifest: |-
+                {
+                  "bucket": "${minio_s3_bucket.example.id}",
+                  "policy": "${jsonencode({\n    Version = \"2012-10-17\"\n    Statement = [\n      {\n        Effect    = \"Allow\"\n        Principal = { AWS = [\"*\"] }\n        Action    = [\"s3:GetObject\"]\n        Resource  = [\"${minio_s3_bucket.example.arn}/*\"]\n      }\n    ]\n  })}"
+                }
+              references:
+                bucket: minio_s3_bucket.example.id
+              dependencies:
+                minio_s3_bucket.example: |-
+                    {
+                      "bucket": "public-assets"
+                    }
+        argumentDocs:
+            access_type: supports MinIO canned modes (public, public-read, public-read-write, public-write).
+            bucket: (String) Name of the bucket
+            create: (String)
+            delete: (String)
+            id: (String) The ID of this resource.
+            policy: accepts any valid S3/MinIO policy JSON. When both policy and access_type are set, the explicit JSON policy always wins.
+            read: (String)
+            s3:GetBucketLocation: ', s3:ListBucket, s3:ListBucketMultipartUploads.'
+            s3:GetObject: ', s3:PutObject, s3:DeleteObject, s3:AbortMultipartUpload, s3:ListMultipartUploadParts.'
+            timeouts: (Block, Optional) (see below for nested schema)
+            update: (String)
+        importStatements:
+            - |-
+              # Anonymous access is keyed by bucket name
+              terraform import minio_s3_bucket_anonymous_access.example bucket-name
+    minio_s3_bucket_cors:
+        subCategory: S3 Buckets
+        name: minio_s3_bucket_cors
+        title: minio_s3_bucket_cors Resource - terraform-provider-minio
+        examples:
+            - name: webapp
+              manifest: |-
+                {
+                  "bucket": "${minio_s3_bucket.uploads.id}",
+                  "cors_rule": [
+                    {
+                      "allowed_headers": [
+                        "*"
+                      ],
+                      "allowed_methods": [
+                        "GET",
+                        "PUT",
+                        "POST",
+                        "DELETE"
+                      ],
+                      "allowed_origins": [
+                        "https://app.example.com",
+                        "https://www.example.com"
+                      ],
+                      "expose_headers": [
+                        "ETag",
+                        "x-amz-meta-custom"
+                      ],
+                      "max_age_seconds": 3600
+                    }
+                  ]
+                }
+              references:
+                bucket: minio_s3_bucket.uploads.id
+            - name: multi_app
+              manifest: |-
+                {
+                  "bucket": "${minio_s3_bucket.shared.id}",
+                  "cors_rule": [
+                    {
+                      "allowed_headers": [
+                        "Content-Type",
+                        "Authorization"
+                      ],
+                      "allowed_methods": [
+                        "GET",
+                        "PUT",
+                        "POST"
+                      ],
+                      "allowed_origins": [
+                        "https://app.example.com"
+                      ],
+                      "expose_headers": [
+                        "ETag"
+                      ],
+                      "id": "allow-webapp",
+                      "max_age_seconds": 3600
+                    },
+                    {
+                      "allowed_headers": [
+                        "Content-Type"
+                      ],
+                      "allowed_methods": [
+                        "GET",
+                        "PUT"
+                      ],
+                      "allowed_origins": [
+                        "https://mobile.example.com"
+                      ],
+                      "id": "allow-mobile",
+                      "max_age_seconds": 7200
+                    }
+                  ]
+                }
+              references:
+                bucket: minio_s3_bucket.shared.id
+            - name: direct_upload
+              manifest: |-
+                {
+                  "bucket": "${minio_s3_bucket.user_uploads.id}",
+                  "cors_rule": [
+                    {
+                      "allowed_headers": [
+                        "Content-Type",
+                        "Content-MD5",
+                        "x-amz-meta-*"
+                      ],
+                      "allowed_methods": [
+                        "PUT",
+                        "POST"
+                      ],
+                      "allowed_origins": [
+                        "https://app.example.com"
+                      ],
+                      "expose_headers": [
+                        "ETag"
+                      ],
+                      "max_age_seconds": 3600
+                    }
+                  ]
+                }
+              references:
+                bucket: minio_s3_bucket.user_uploads.id
+            - name: dev
+              manifest: |-
+                {
+                  "bucket": "${minio_s3_bucket.dev_bucket.id}",
+                  "cors_rule": [
+                    {
+                      "allowed_headers": [
+                        "*"
+                      ],
+                      "allowed_methods": [
+                        "GET",
+                        "PUT",
+                        "POST",
+                        "DELETE",
+                        "HEAD"
+                      ],
+                      "allowed_origins": [
+                        "*"
+                      ],
+                      "max_age_seconds": 3600
+                    }
+                  ]
+                }
+              references:
+                bucket: minio_s3_bucket.dev_bucket.id
+        argumentDocs:
+            NotImplemented: for bucket-level CORS APIs.
+            allowed_headers: (List of String) Headers that are allowed in a preflight OPTIONS request
+            allowed_methods: (List of String) HTTP methods that the origin is allowed to execute (GET, PUT, POST, DELETE, HEAD)
+            allowed_origins: (List of String) Origins that are allowed to access the bucket
+            bucket: (String) Name of the bucket to apply CORS configuration
+            cors_rule: '(Block List, Min: 1) List of CORS rules (see below for nested schema)'
+            expose_headers: (List of String) Headers in the response that customers are able to access from their applications
+            id: (String) The ID of this resource.
+            max_age_seconds: (Number) Time in seconds that browser can cache the response for a preflight request
+        importStatements:
+            - |-
+              # S3 bucket CORS configuration can be imported using the bucket name
+              terraform import minio_s3_bucket_cors.example bucket-name
+    minio_s3_bucket_lifecycle:
+        subCategory: ILM
+        description: Manages S3 bucket lifecycle configuration (expiration, transitions, noncurrent version handling, and multipart upload cleanup). Provides AWS S3 parity with aws_s3_bucket_lifecycle_configuration. Do not configure both minio_s3_bucket_lifecycle and minio_ilm_policy for the same bucket.
+        name: minio_s3_bucket_lifecycle
+        title: minio_s3_bucket_lifecycle Resource - terraform-provider-minio
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "bucket": "${minio_s3_bucket_versioning.example.bucket}",
+                  "rule": [
+                    {
+                      "abort_incomplete_multipart_upload": [
+                        {
+                          "days_after_initiation": 7
+                        }
+                      ],
+                      "expiration": [
+                        {
+                          "days": 30
+                        }
+                      ],
+                      "filter": [
+                        {
+                          "prefix": "logs/"
+                        }
+                      ],
+                      "id": "expire-logs-after-30-days"
+                    },
+                    {
+                      "filter": [
+                        {
+                          "and": [
+                            {
+                              "prefix": "reports/",
+                              "tags": {
+                                "retain": "long-term"
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "id": "tiered-archival-for-reports",
+                      "noncurrent_version_expiration": [
+                        {
+                          "newer_noncurrent_versions": 3,
+                          "noncurrent_days": 180
+                        }
+                      ],
+                      "transition": [
+                        {
+                          "days": 60,
+                          "storage_class": "GLACIER"
+                        }
+                      ]
+                    },
+                    {
+                      "expiration": [
+                        {
+                          "days": 7
+                        }
+                      ],
+                      "filter": [
+                        {
+                          "object_size_greater_than": 10485760
+                        }
+                      ],
+                      "id": "cleanup-temporary-large-objects",
+                      "status": "Enabled"
+                    }
+                  ]
+                }
+              references:
+                bucket: minio_s3_bucket_versioning.example.bucket
+              dependencies:
+                minio_s3_bucket.example: |-
+                    {
+                      "acl": "private",
+                      "bucket": "my-app-data"
+                    }
+                minio_s3_bucket_versioning.example: |-
+                    {
+                      "bucket": "${minio_s3_bucket.example.bucket}",
+                      "versioning_configuration": [
+                        {
+                          "status": "Enabled"
+                        }
+                      ]
+                    }
+        argumentDocs:
+            abort_incomplete_multipart_upload: '(Block List, Max: 1) Aborts and cleans up incomplete multipart uploads after a configurable number of days. Cannot be combined with tag-based filters on the rule. (see below for nested schema)'
+            and: '(Block List, Max: 1) Composite filter (AND of prefix, tags, and object size bounds). Use when combining more than one condition. (see below for nested schema)'
+            bucket: (String) Name of the bucket to apply the lifecycle configuration to.
+            date: (String) Absolute date (YYYY-MM-DD) after which objects expire. Mutually exclusive with days.
+            days: (Number) Number of days after object creation before expiration.
+            days_after_initiation: (Number) Number of days since upload initiation after which the multipart upload is aborted.
+            expiration: '(Block List, Max: 1) Expiration for current object versions. (see below for nested schema)'
+            expired_object_delete_marker: (Boolean) If true, remove expired-object delete markers when the object has no remaining non-current versions.
+            filter: '(Block List, Max: 1) Filter identifying one or more objects to which the rule applies. Omit to match all objects in the bucket. (see below for nested schema)'
+            id: (String) The ID of this resource.
+            key: (String)
+            newer_noncurrent_versions: (Number) Number of non-current versions to retain regardless of noncurrent_days.
+            noncurrent_days: (Number) Number of days after which non-current versions expire.
+            noncurrent_version_expiration: '(Block List, Max: 1) Expiration for non-current object versions. Requires versioning enabled on the bucket. (see below for nested schema)'
+            noncurrent_version_transition: '(Block List, Max: 1) Transition for non-current object versions to another storage class. Requires versioning enabled on the bucket. (see below for nested schema)'
+            object_size_greater_than: (Number) Minimum object size in bytes for the rule to apply.
+            object_size_less_than: (Number) Maximum object size in bytes for the rule to apply.
+            prefix: (String) Prefix identifying one or more objects to which the rule applies. Cannot be combined with tag at the top level; use and for composite filters.
+            rule: '(Block List, Min: 1) Lifecycle rules. Evaluated in order; if multiple rules match an object, MinIO applies the most restrictive expiration/transition. (see below for nested schema)'
+            status: (String) Whether the rule is currently applied. One of Enabled or Disabled. Defaults to Enabled.
+            storage_class: (String)
+            tag: '(Block List, Max: 1) Single tag to match. Use and for multi-tag or prefix+tag composite filters. (see below for nested schema)'
+            tags: (Map of String)
+            transition: '(Block List, Max: 1) Transition for current object versions to another storage class. Only one transition per rule; add additional rules for multi-stage transitions. (see below for nested schema)'
+            value: (String)
+        importStatements:
+            - terraform import minio_s3_bucket_lifecycle.example my-bucket
+    minio_s3_bucket_notification:
+        subCategory: Notifications
+        description: Manages event notification configuration for an S3 bucket. Sends bucket events to configured queue targets.
+        name: minio_s3_bucket_notification
+        title: minio_s3_bucket_notification Resource - terraform-provider-minio
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "bucket": "my-bucket",
+                  "queue": [
+                    {
+                      "events": [
+                        "s3:ObjectCreated:*"
+                      ],
+                      "filter_prefix": "uploads/",
+                      "filter_suffix": ".jpg",
+                      "id": "notification-queue",
+                      "queue_arn": "arn:minio:sqs::primary:webhook"
+                    }
+                  ]
+                }
+        argumentDocs:
+            bucket: (String) Name of the bucket.
+            events: (Set of String) Set of event types to listen for (e.g., s3:ObjectCreated:*).
+            filter_prefix: (String) Object key name prefix to filter notifications.
+            filter_suffix: (String) Object key name suffix to filter notifications.
+            id: (String) The ID of this resource.
+            queue: (Block List) List of queue notification configurations. (see below for nested schema)
+            queue_arn: (String) ARN of the queue target.
+        importStatements:
+            - |-
+              # S3 bucket notifications can be imported using the bucket name
+              terraform import minio_s3_bucket_notification.example bucket-name
+    minio_s3_bucket_object_lock_configuration:
+        subCategory: S3 Buckets
+        description: 'Configures object lock (WORM) retention policies at the bucket level. Sets default retention that applies to all new objects automatically. Object locking must be enabled when creating the bucket; it cannot be enabled or disabled on an existing bucket. Useful for compliance: SEC17a-4(f), FINRA 4511(C), CFTC 1.31(c)-(d)'
+        name: minio_s3_bucket_object_lock_configuration
+        title: Resource minio_s3_bucket_object_lock_configuration - terraform-provider-minio
+        examples:
+            - name: compliance
+              manifest: |-
+                {
+                  "bucket": "${minio_s3_bucket.compliance_bucket.bucket}",
+                  "object_lock_enabled": "Enabled",
+                  "rule": [
+                    {
+                      "default_retention": [
+                        {
+                          "days": 2555,
+                          "mode": "COMPLIANCE"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              references:
+                bucket: minio_s3_bucket.compliance_bucket.bucket
+              dependencies:
+                minio_s3_bucket.backup_bucket: |-
+                    {
+                      "bucket": "daily-backups",
+                      "object_locking": true
+                    }
+                minio_s3_bucket.compliance_bucket: |-
+                    {
+                      "bucket": "compliance-data",
+                      "object_locking": true
+                    }
+                minio_s3_bucket.financial_records: |-
+                    {
+                      "bucket": "financial-records",
+                      "object_locking": true
+                    }
+            - name: financial
+              manifest: |-
+                {
+                  "bucket": "${minio_s3_bucket.financial_records.bucket}",
+                  "rule": [
+                    {
+                      "default_retention": [
+                        {
+                          "mode": "COMPLIANCE",
+                          "years": 7
+                        }
+                      ]
+                    }
+                  ]
+                }
+              references:
+                bucket: minio_s3_bucket.financial_records.bucket
+              dependencies:
+                minio_s3_bucket.backup_bucket: |-
+                    {
+                      "bucket": "daily-backups",
+                      "object_locking": true
+                    }
+                minio_s3_bucket.compliance_bucket: |-
+                    {
+                      "bucket": "compliance-data",
+                      "object_locking": true
+                    }
+                minio_s3_bucket.financial_records: |-
+                    {
+                      "bucket": "financial-records",
+                      "object_locking": true
+                    }
+            - name: backups
+              manifest: |-
+                {
+                  "bucket": "${minio_s3_bucket.backup_bucket.bucket}",
+                  "rule": [
+                    {
+                      "default_retention": [
+                        {
+                          "days": 90,
+                          "mode": "GOVERNANCE"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              references:
+                bucket: minio_s3_bucket.backup_bucket.bucket
+              dependencies:
+                minio_s3_bucket.backup_bucket: |-
+                    {
+                      "bucket": "daily-backups",
+                      "object_locking": true
+                    }
+                minio_s3_bucket.compliance_bucket: |-
+                    {
+                      "bucket": "compliance-data",
+                      "object_locking": true
+                    }
+                minio_s3_bucket.financial_records: |-
+                    {
+                      "bucket": "financial-records",
+                      "object_locking": true
+                    }
+            - name: new
+              manifest: |-
+                {
+                  "bucket": "my-bucket",
+                  "rule": [
+                    {
+                      "default_retention": [
+                        {
+                          "days": 30,
+                          "mode": "GOVERNANCE"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              dependencies:
+                minio_s3_bucket_retention.old: |-
+                    {
+                      "bucket": "my-bucket",
+                      "mode": "GOVERNANCE",
+                      "unit": "DAYS",
+                      "validity_period": 30
+                    }
+        argumentDocs:
+            bucket: (String) Bucket name. Must have object locking enabled at creation time.
+            days: or years in the same block
+            default_retention: '(Block List, Min: 1, Max: 1) Default retention applied to all new objects (see below for nested schema)'
+            id: (String) The ID of this resource.
+            mode: (String) GOVERNANCE (bypassable with permissions) or COMPLIANCE (strict, no overrides)
+            object_lock_enabled: field
+            rule: '(Block List, Max: 1) Retention rule configuration (see below for nested schema)'
+            rule { default_retention { } }: blocks instead of flat structure
+            years: (Number) Retention period in years. Mutually exclusive with days.
+        importStatements: []
+    minio_s3_bucket_policy:
+        subCategory: S3 Buckets
+        name: minio_s3_bucket_policy
+        title: minio_s3_bucket_policy Resource - terraform-provider-minio
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "bucket": "my-bucket",
+                  "policy": "${jsonencode({\n    Version = \"2012-10-17\"\n    Statement = [\n      {\n        Effect = \"Allow\"\n        Principal = {\n          AWS = [\"*\"]\n        }\n        Action = [\n          \"s3:GetObject\"\n        ]\n        Resource = [\n          \"arn:aws:s3:::my-bucket/*\"\n        ]\n      }\n    ]\n  })}"
+                }
+        argumentDocs:
+            bucket: (String) Name of the bucket
+            create: (String)
+            delete: (String)
+            id: (String) The ID of this resource.
+            policy: (String) Policy JSON string
+            read: (String)
+            timeouts: (Block, Optional) (see below for nested schema)
+            update: (String)
+        importStatements:
+            - |-
+              # S3 bucket policies can be imported using the bucket name
+              terraform import minio_s3_bucket_policy.example bucket-name
+    minio_s3_bucket_quota:
+        subCategory: S3 Buckets
+        description: Manages quota limits for S3 buckets in MinIO.
+        name: minio_s3_bucket_quota
+        title: minio_s3_bucket_quota Resource - terraform-provider-minio
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "bucket": "example-bucket",
+                  "quota": 1073741824,
+                  "type": "hard"
+                }
+        argumentDocs:
+            bucket: (String) Name of the bucket
+            id: (String) The ID of this resource.
+            quota: (Number) Quota size in bytes
+            type: (String) Quota type (only "hard" is supported)
+        importStatements:
+            - terraform import minio_s3_bucket_quota.example example-bucket
+    minio_s3_bucket_replication:
+        subCategory: Replication
+        name: minio_s3_bucket_replication
+        title: minio_s3_bucket_replication Resource - terraform-provider-minio
+        examples:
+            - name: replication_in_b
+              manifest: |-
+                {
+                  "bucket": "${minio_s3_bucket.my_bucket_in_a.bucket}",
+                  "depends_on": [
+                    "${minio_s3_bucket_versioning.my_bucket_in_a}",
+                    "${minio_s3_bucket_versioning.my_bucket_in_b}"
+                  ],
+                  "rule": [
+                    {
+                      "delete_marker_replication": true,
+                      "delete_replication": true,
+                      "existing_object_replication": true,
+                      "metadata_sync": true,
+                      "target": [
+                        {
+                          "access_key": "${minio_iam_service_account.replication_in_b.access_key}",
+                          "bandwidth_limit": "100M",
+                          "bucket": "${minio_s3_bucket.my_bucket_in_b.bucket}",
+                          "host": "${var.minio_server_b}",
+                          "secret_key": "${minio_iam_service_account.replication_in_b.secret_key}",
+                          "secure": false
+                        }
+                      ]
+                    }
+                  ]
+                }
+              references:
+                bucket: minio_s3_bucket.my_bucket_in_a.bucket
+                rule.target.access_key: minio_iam_service_account.replication_in_b.access_key
+                rule.target.bucket: minio_s3_bucket.my_bucket_in_b.bucket
+                rule.target.host: var.minio_server_b
+                rule.target.secret_key: minio_iam_service_account.replication_in_b.secret_key
+              dependencies:
+                minio_iam_policy.replication_in_a: |-
+                    {
+                      "name": "ReplicationToMyBucketPolicy",
+                      "policy": "${data.minio_iam_policy_document.replication_policy.json}"
+                    }
+                minio_iam_policy.replication_in_b: |-
+                    {
+                      "name": "ReplicationToMyBucketPolicy",
+                      "policy": "${data.minio_iam_policy_document.replication_policy.json}",
+                      "provider": "${minio.deployment_b}"
+                    }
+                minio_iam_service_account.replication_in_a: |-
+                    {
+                      "depends_on": [
+                        "${minio_iam_user_policy_attachment.replication_in_b}"
+                      ],
+                      "target_user": "${minio_iam_user.replication_in_a.name}"
+                    }
+                minio_iam_service_account.replication_in_b: |-
+                    {
+                      "depends_on": [
+                        "${minio_iam_user_policy_attachment.replication_in_b}"
+                      ],
+                      "provider": "${minio.deployment_b}",
+                      "target_user": "${minio_iam_user.replication_in_b.name}"
+                    }
+                minio_iam_user.replication_in_a: |-
+                    {
+                      "force_destroy": true,
+                      "name": "my-user"
+                    }
+                minio_iam_user.replication_in_b: |-
+                    {
+                      "force_destroy": true,
+                      "name": "my-user",
+                      "provider": "${minio.deployment_b}"
+                    }
+                minio_iam_user_policy_attachment.replication_in_a: |-
+                    {
+                      "policy_name": "${minio_iam_policy.replication_in_a.id}",
+                      "user_name": "${minio_iam_user.replication_in_a.name}"
+                    }
+                minio_iam_user_policy_attachment.replication_in_b: |-
+                    {
+                      "policy_name": "${minio_iam_policy.replication_in_b.id}",
+                      "provider": "${minio.deployment_b}",
+                      "user_name": "${minio_iam_user.replication_in_b.name}"
+                    }
+                minio_s3_bucket.my_bucket_in_a: |-
+                    {
+                      "bucket": "my-bucket"
+                    }
+                minio_s3_bucket.my_bucket_in_b: |-
+                    {
+                      "bucket": "my-bucket",
+                      "provider": "${minio.deployment_b}"
+                    }
+                minio_s3_bucket_versioning.my_bucket_in_a: |-
+                    {
+                      "bucket": "${minio_s3_bucket.my_bucket_in_a.bucket}",
+                      "versioning_configuration": [
+                        {
+                          "status": "Enabled"
+                        }
+                      ]
+                    }
+                minio_s3_bucket_versioning.my_bucket_in_b: |-
+                    {
+                      "bucket": "${minio_s3_bucket.my_bucket_in_b.bucket}",
+                      "provider": "${minio.deployment_b}",
+                      "versioning_configuration": [
+                        {
+                          "status": "Enabled"
+                        }
+                      ]
+                    }
+            - name: replication_in_a
+              manifest: |-
+                {
+                  "bucket": "${minio_s3_bucket.my_bucket_in_b.bucket}",
+                  "depends_on": [
+                    "${minio_s3_bucket_versioning.my_bucket_in_a}",
+                    "${minio_s3_bucket_versioning.my_bucket_in_b}"
+                  ],
+                  "provider": "${minio.deployment_b}",
+                  "rule": [
+                    {
+                      "delete_marker_replication": true,
+                      "delete_replication": true,
+                      "existing_object_replication": true,
+                      "metadata_sync": true,
+                      "target": [
+                        {
+                          "access_key": "${minio_iam_service_account.replication_in_a.access_key}",
+                          "bandwidth_limit": "800M",
+                          "bucket": "${minio_s3_bucket.my_bucket_in_a.bucket}",
+                          "health_check_period": "2m",
+                          "host": "${var.minio_server_a}",
+                          "secret_key": "${minio_iam_service_account.replication_in_a.secret_key}",
+                          "secure": false
+                        }
+                      ]
+                    }
+                  ]
+                }
+              references:
+                bucket: minio_s3_bucket.my_bucket_in_b.bucket
+                provider: minio.deployment_b
+                rule.target.access_key: minio_iam_service_account.replication_in_a.access_key
+                rule.target.bucket: minio_s3_bucket.my_bucket_in_a.bucket
+                rule.target.host: var.minio_server_a
+                rule.target.secret_key: minio_iam_service_account.replication_in_a.secret_key
+              dependencies:
+                minio_iam_policy.replication_in_a: |-
+                    {
+                      "name": "ReplicationToMyBucketPolicy",
+                      "policy": "${data.minio_iam_policy_document.replication_policy.json}"
+                    }
+                minio_iam_policy.replication_in_b: |-
+                    {
+                      "name": "ReplicationToMyBucketPolicy",
+                      "policy": "${data.minio_iam_policy_document.replication_policy.json}",
+                      "provider": "${minio.deployment_b}"
+                    }
+                minio_iam_service_account.replication_in_a: |-
+                    {
+                      "depends_on": [
+                        "${minio_iam_user_policy_attachment.replication_in_b}"
+                      ],
+                      "target_user": "${minio_iam_user.replication_in_a.name}"
+                    }
+                minio_iam_service_account.replication_in_b: |-
+                    {
+                      "depends_on": [
+                        "${minio_iam_user_policy_attachment.replication_in_b}"
+                      ],
+                      "provider": "${minio.deployment_b}",
+                      "target_user": "${minio_iam_user.replication_in_b.name}"
+                    }
+                minio_iam_user.replication_in_a: |-
+                    {
+                      "force_destroy": true,
+                      "name": "my-user"
+                    }
+                minio_iam_user.replication_in_b: |-
+                    {
+                      "force_destroy": true,
+                      "name": "my-user",
+                      "provider": "${minio.deployment_b}"
+                    }
+                minio_iam_user_policy_attachment.replication_in_a: |-
+                    {
+                      "policy_name": "${minio_iam_policy.replication_in_a.id}",
+                      "user_name": "${minio_iam_user.replication_in_a.name}"
+                    }
+                minio_iam_user_policy_attachment.replication_in_b: |-
+                    {
+                      "policy_name": "${minio_iam_policy.replication_in_b.id}",
+                      "provider": "${minio.deployment_b}",
+                      "user_name": "${minio_iam_user.replication_in_b.name}"
+                    }
+                minio_s3_bucket.my_bucket_in_a: |-
+                    {
+                      "bucket": "my-bucket"
+                    }
+                minio_s3_bucket.my_bucket_in_b: |-
+                    {
+                      "bucket": "my-bucket",
+                      "provider": "${minio.deployment_b}"
+                    }
+                minio_s3_bucket_versioning.my_bucket_in_a: |-
+                    {
+                      "bucket": "${minio_s3_bucket.my_bucket_in_a.bucket}",
+                      "versioning_configuration": [
+                        {
+                          "status": "Enabled"
+                        }
+                      ]
+                    }
+                minio_s3_bucket_versioning.my_bucket_in_b: |-
+                    {
+                      "bucket": "${minio_s3_bucket.my_bucket_in_b.bucket}",
+                      "provider": "${minio.deployment_b}",
+                      "versioning_configuration": [
+                        {
+                          "status": "Enabled"
+                        }
+                      ]
+                    }
+        argumentDocs:
+            access_key: (String) Access key for the replication service account in the target MinIO
+            arn: (String) Rule ARN genrated by MinIO
+            bandwidth_limit: (String) Maximum bandwidth in bytes per second that MinIO can use when synchronising this target. Accepts suffixes such as 100M or 1.5G. Minimum is 100MB. The state holds the exact number of bytes per second the server reports.
+            bandwidth_limt: '(String, Deprecated) Deprecated: use ''bandwidth_limit'' instead. Will be removed in a future major version.'
+            bucket: (String) Name of the bucket on which to setup replication rules
+            delete_marker_replication: (Boolean) Whether or not to synchronise marker deletion
+            delete_replication: (Boolean) Whether or not to propagate deletion
+            disable_proxy: (Boolean) Disable proxy for this target
+            enabled: (Boolean) Whether or not this rule is enabled
+            existing_object_replication: (Boolean) Whether or not to synchronise object created prior the replication configuration
+            health_check_period: (String) Period where the health of this target will be checked. This must be a valid duration, such as 5s or 2m
+            host: (String) The target host (pair IP/port or domain port). If port is omitted, HTTPS port (or HTTP if unsecure) will be used. This host must be reachable by the MinIO instance itself. MinIO allows only one remote target per host for a bucket, so each rule must use a different host
+            id: (String) The ID of this resource.
+            last_resync_id: (String) ID of the last resync operation.
+            metadata_sync: (Boolean) Whether or not to synchonise buckets and objects metadata (such as locks). This must be enabled to achieve a two-way replication
+            path: (String) Path of the Minio endpoint. This is useful if MinIO API isn't served on at the root, e.g for example.com/minio/, the path would be /minio/
+            path_style: (String) Whether to use path-style or virtual-hosted-syle request to this target (https://docs.aws.amazon.com/AmazonS3/latest/userguide/VirtualHosting.html#path-style-access). auto allows MinIO to chose automatically the appropriate option (Recommended)`
+            prefix: (String) Bucket prefix object must be in to be syncronised
+            priority: (Number) Rule priority. If omitted, the inverted index will be used as priority. This means that the first rule definition will have the higher priority
+            region: (String) Region of the target MinIO. This will be used to generate the target ARN
+            resync_version: (Number) Increment this value to trigger a resync of existing objects for all replication rules. Each increment triggers one resync.
+            rule: '(Block List, Min: 1) Rule definitions (see below for nested schema)'
+            secret_key: (String, Sensitive) Secret key for the replication service account in the target MinIO. This is optional so it can be imported but prevent secret update
+            secure: (Boolean) Whether to use HTTPS with this target (Recommended). Note that disabling HTTPS will yield Terraform warning for security reason`
+            storage_class: (String) The storage class to use for the object on this target
+            synchronous: (Boolean) Use synchronous replication.
+            syncronous: (Boolean, Deprecated) Use synchronous replication.
+            tags: (Map of String) Tags which objects must have to be syncronised
+            target: '(Block List, Min: 1, Max: 1) Bucket prefix (see below for nested schema)'
+        importStatements:
+            - |-
+              # S3 bucket replications can be imported using the bucket name
+              terraform import minio_s3_bucket_replication.example bucket-name
+    minio_s3_bucket_retention:
+        subCategory: S3 Buckets
+        description: 'Manages object lock retention settings for a MinIO bucket. Object locking enforces Write-Once Read-Many (WORM) immutability to protect versioned objects from deletion. Note: Object locking can only be enabled during bucket creation and requires versioning. You cannot enable object locking on an existing bucket. This resource provides compliance with SEC17a-4(f), FINRA 4511(C), and CFTC 1.31(c)-(d) requirements.'
+        name: minio_s3_bucket_retention
+        title: minio_s3_bucket_retention Resource - terraform-provider-minio
+        examples:
+            - name: test_retention
+              manifest: |-
+                {
+                  "bucket": "${minio_s3_bucket.test_bucket.bucket}",
+                  "mode": "GOVERNANCE",
+                  "unit": "YEARS",
+                  "validity_period": 1
+                }
+              references:
+                bucket: minio_s3_bucket.test_bucket.bucket
+              dependencies:
+                minio_s3_bucket.test_bucket: |-
+                    {
+                      "bucket": "test-retention-bucket",
+                      "force_destroy": true,
+                      "object_locking": true
+                    }
+        argumentDocs:
+            bucket: (String) Name of the bucket to configure object locking. The bucket must be created with object locking enabled.
+            id: (String) The ID of this resource.
+            mode: |-
+                (String) Retention mode for the bucket. Valid values are:
+                - GOVERNANCE: Prevents object modification by non-privileged users. Users with s3:BypassGovernanceRetention permission can modify objects.
+                - COMPLIANCE: Prevents any object modification by all users, including the root user, until retention period expires.
+            unit: (String) Time unit for the validity period. Valid values are DAYS or YEARS.
+            validity_period: (Number) Duration for which objects should be retained under WORM lock, in the specified unit. Must be a positive integer.
+        importStatements:
+            - |-
+              # S3 bucket retention configurations can be imported using the bucket name
+              terraform import minio_s3_bucket_retention.example bucket-name
+    minio_s3_bucket_server_side_encryption:
+        subCategory: S3 Buckets
+        description: Manages server-side encryption configuration for an S3 bucket. Supports SSE-S3 (AES256) and SSE-KMS (aws:kms) encryption types.
+        name: minio_s3_bucket_server_side_encryption
+        title: minio_s3_bucket_server_side_encryption Resource - terraform-provider-minio
+        examples:
+            - name: sse_s3
+              manifest: |-
+                {
+                  "bucket": "my-bucket",
+                  "encryption_type": "AES256"
+                }
+            - name: sse_kms
+              manifest: |-
+                {
+                  "bucket": "my-kms-bucket",
+                  "encryption_type": "aws:kms",
+                  "kms_key_id": "my-kms-key"
+                }
+        argumentDocs:
+            bucket: (String) Name of the bucket on which to setup server side encryption
+            encryption_type: '(String) Server side encryption type: AES256 for SSE-S3 or aws:kms for SSE-KMS'
+            id: (String) The ID of this resource.
+            kms_key_id: (String) KMS key id to use for SSE-KMS encryption. Required when encryption_type is aws:kms, ignored for AES256.
+        importStatements:
+            - |-
+              # S3 bucket server-side encryption configurations can be imported using the bucket name
+              terraform import minio_s3_bucket_server_side_encryption.example bucket-name
+    minio_s3_bucket_tags:
+        subCategory: S3 Buckets
+        description: Manages tags for S3 buckets in MinIO.
+        name: minio_s3_bucket_tags
+        title: minio_s3_bucket_tags Resource - terraform-provider-minio
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "bucket": "example-bucket",
+                  "tags": {
+                    "Environment": "dev",
+                    "Owner": "team-a"
+                  }
+                }
+        argumentDocs:
+            bucket: (String) Name of the bucket
+            id: (String) The ID of this resource.
+            skip_bucket_tagging = true: in the provider configuration to disable tagging operations and prevent errors.
+            tags: (Map of String) Map of tags to assign to the bucket
+            tags = {}: 'explicitly. Omitting the tags argument no longer clears existing tags: tags is a computed attribute, so Terraform retains the last known value to avoid perpetual drift during refresh-only plans.'
+        importStatements:
+            - terraform import minio_s3_bucket_tags.example example-bucket
+    minio_s3_bucket_versioning:
+        subCategory: S3 Buckets
+        name: minio_s3_bucket_versioning
+        title: minio_s3_bucket_versioning Resource - terraform-provider-minio
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "bucket": "my-bucket",
+                  "versioning_configuration": [
+                    {
+                      "status": "Enabled"
+                    }
+                  ]
+                }
+        argumentDocs:
+            bucket: (String) Name of the bucket
+            create: (String)
+            delete: (String)
+            exclude_folders: (Boolean) Whether to exclude folders from versioning.
+            excluded_prefixes: (List of String) List of object key prefixes to exclude from versioning.
+            id: (String) The ID of this resource.
+            read: (String)
+            status: '(String) Versioning status: Enabled or Suspended.'
+            timeouts: (Block, Optional) (see below for nested schema)
+            update: (String)
+            versioning_configuration: '(Block List, Min: 1, Max: 1) Versioning configuration for the bucket. (see below for nested schema)'
+        importStatements:
+            - |-
+              # S3 bucket versioning configurations can be imported using the bucket name
+              terraform import minio_s3_bucket_versioning.example bucket-name
+    minio_s3_incomplete_upload_cleanup:
+        subCategory: S3 Objects
+        description: Cleans up incomplete/stuck multipart uploads in a MinIO bucket. Uses ListIncompleteUploads and RemoveIncompleteUpload to find and abort multipart uploads that were never completed.
+        name: minio_s3_incomplete_upload_cleanup
+        title: minio_s3_incomplete_upload_cleanup Resource - terraform-provider-minio
+        examples:
+            - name: cleanup
+              manifest: |-
+                {
+                  "bucket": "${minio_s3_bucket.example.bucket}",
+                  "prefix": "uploads/"
+                }
+              references:
+                bucket: minio_s3_bucket.example.bucket
+              dependencies:
+                minio_s3_bucket.example: |-
+                    {
+                      "bucket": "my-bucket"
+                    }
+            - name: scheduled
+              manifest: |-
+                {
+                  "bucket": "${minio_s3_bucket.example.bucket}",
+                  "triggers": {
+                    "run": "2024-01-01"
+                  }
+                }
+              references:
+                bucket: minio_s3_bucket.example.bucket
+              dependencies:
+                minio_s3_bucket.example: |-
+                    {
+                      "bucket": "my-bucket"
+                    }
+        argumentDocs:
+            ListIncompleteUploads: and RemoveIncompleteUpload from the minio-go SDK
+            bucket: (String) Name of the bucket to clean up incomplete uploads from.
+            id: (String) The ID of this resource.
+            last_cleanup: (String) Timestamp of the last cleanup operation.
+            prefix: '(String) Object prefix to filter incomplete uploads (default: all objects).'
+            triggers: (Map of String) Map of arbitrary values. When any value changes, Terraform will re-run the cleanup. Use this to schedule repeated cleanups, e.g. triggers = { run = timestamp() }.
+        importStatements: []
+    minio_s3_object:
+        subCategory: S3 Objects
+        name: minio_s3_object
+        title: minio_s3_object Resource - terraform-provider-minio
+        examples:
+            - name: txt_file
+              manifest: |-
+                {
+                  "bucket_name": "${minio_s3_bucket.state_terraform_s3.bucket}",
+                  "content": "Lorem ipsum dolor sit amet.",
+                  "content_type": "text/plain",
+                  "depends_on": [
+                    "${minio_s3_bucket.state_terraform_s3}"
+                  ],
+                  "object_name": "text.txt"
+                }
+              references:
+                bucket_name: minio_s3_bucket.state_terraform_s3.bucket
+              dependencies:
+                minio_s3_bucket.state_terraform_s3: |-
+                    {
+                      "acl": "public",
+                      "bucket": "state-terraform-s3"
+                    }
+            - name: public_file
+              manifest: |-
+                {
+                  "acl": "public-read",
+                  "bucket_name": "${minio_s3_bucket.state_terraform_s3.bucket}",
+                  "content": "This file is publicly readable.",
+                  "content_type": "text/plain",
+                  "depends_on": [
+                    "${minio_s3_bucket.state_terraform_s3}"
+                  ],
+                  "object_name": "public.txt"
+                }
+              references:
+                bucket_name: minio_s3_bucket.state_terraform_s3.bucket
+              dependencies:
+                minio_s3_bucket.state_terraform_s3: |-
+                    {
+                      "acl": "public",
+                      "bucket": "state-terraform-s3"
+                    }
+            - name: with_metadata
+              manifest: |-
+                {
+                  "bucket_name": "${minio_s3_bucket.state_terraform_s3.bucket}",
+                  "cache_control": "max-age=3600",
+                  "content": "{}",
+                  "content_disposition": "attachment; filename=\"report.json\"",
+                  "content_encoding": "gzip",
+                  "content_type": "application/json",
+                  "depends_on": [
+                    "${minio_s3_bucket.state_terraform_s3}"
+                  ],
+                  "metadata": {
+                    "environment": "production",
+                    "team": "platform"
+                  },
+                  "object_name": "report.json",
+                  "storage_class": "STANDARD"
+                }
+              references:
+                bucket_name: minio_s3_bucket.state_terraform_s3.bucket
+              dependencies:
+                minio_s3_bucket.state_terraform_s3: |-
+                    {
+                      "acl": "public",
+                      "bucket": "state-terraform-s3"
+                    }
+        argumentDocs:
+            acl: '(String) The canned ACL to apply to the object. Valid values: private, public-read, public-read-write, authenticated-read'
+            bucket_name: (String) Name of the bucket
+            cache_control: (String)
+            content: (String) Content of the object as a string. Use only one of content, content_base64, or source
+            content_base64: (String) Base64-encoded content of the object. Use only one of content, content_base64, or source
+            content_disposition: (String)
+            content_encoding: (String)
+            content_type: (String) Content type of the object, in the form of a MIME type
+            etag: (String) ETag of the object
+            expires: (String)
+            id: (String) The ID of this resource.
+            metadata: (Map of String)
+            object_name: (String) Name of the object
+            source: (String) Path to the file that will be uploaded. Use only one of content, content_base64, or source
+            storage_class: (String)
+            version_id: (String) Version ID of the object
+        importStatements:
+            - terraform import minio_s3_object.example my-bucket/my-object
+    minio_s3_object_legal_hold:
+        subCategory: S3 Objects
+        description: Manages legal hold status for S3 objects in a MinIO bucket. The bucket must have object locking enabled.
+        name: minio_s3_object_legal_hold
+        title: minio_s3_object_legal_hold Resource - terraform-provider-minio
+        examples:
+            - name: hold
+              manifest: |-
+                {
+                  "bucket": "${minio_s3_bucket.data.id}",
+                  "key": "${minio_s3_object.document.object_name}",
+                  "status": "ON"
+                }
+              references:
+                bucket: minio_s3_bucket.data.id
+                key: minio_s3_object.document.object_name
+              dependencies:
+                minio_s3_bucket.data: |-
+                    {
+                      "bucket": "my-data-bucket",
+                      "object_locking": true
+                    }
+                minio_s3_object.document: |-
+                    {
+                      "bucket_name": "${minio_s3_bucket.data.id}",
+                      "content": "important content",
+                      "object_name": "important/document.pdf"
+                    }
+        argumentDocs:
+            bucket: (String) Name of the bucket
+            id: (String) The ID of this resource.
+            key: (String) Object key
+            status: '(String) Legal hold status: ON or OFF'
+            version_id: (String) Version ID of the object
+        importStatements:
+            - |-
+              # Import using bucket name and object key separated by a slash
+              terraform import minio_s3_object_legal_hold.example bucket_name/object_key
+
+              # Import a specific object version by appending #version_id
+              terraform import minio_s3_object_legal_hold.example bucket_name/object_key#version_id
+
+              # An object key that contains "#" ends with "#" when it has no version, so the
+              # key is not read as a version ID
+              terraform import minio_s3_object_legal_hold.example bucket_name/reports#2026.csv#
+    minio_s3_object_retention:
+        subCategory: S3 Objects
+        description: Manages retention policy for individual S3 objects. The bucket must have object locking enabled.
+        name: minio_s3_object_retention
+        title: minio_s3_object_retention Resource - terraform-provider-minio
+        examples:
+            - name: compliance
+              manifest: |-
+                {
+                  "bucket": "locked-bucket",
+                  "key": "important-doc.pdf",
+                  "mode": "COMPLIANCE",
+                  "retain_until_date": "2027-01-01T00:00:00Z"
+                }
+        argumentDocs:
+            bucket: (String) Name of the bucket.
+            governance_bypass: (Boolean) Allow bypassing governance mode retention.
+            id: (String) The ID of this resource.
+            key: (String) Object key.
+            mode: '(String) Retention mode: GOVERNANCE or COMPLIANCE.'
+            retain_until_date: (String) Date until which the object is retained (RFC3339 format).
+            version_id: (String) Version ID of the object.
+        importStatements:
+            - |-
+              terraform import minio_s3_object_retention.example my-bucket/my-object
+              terraform import minio_s3_object_retention.example my-bucket/my-object#version-id
+
+              # An object key that contains "#" ends with "#" when it has no version, so the
+              # key is not read as a version ID
+              terraform import minio_s3_object_retention.example my-bucket/reports#2026.csv#
+    minio_s3_object_tags:
+        subCategory: S3 Objects
+        description: Manages tags for S3 objects in a MinIO bucket.
+        name: minio_s3_object_tags
+        title: minio_s3_object_tags Resource - terraform-provider-minio
+        examples:
+            - name: config_file
+              manifest: |-
+                {
+                  "bucket": "${minio_s3_bucket.data.id}",
+                  "key": "config/app.json",
+                  "tags": {
+                    "Application": "webapp",
+                    "Type": "configuration",
+                    "Version": "1.0"
+                  }
+                }
+              references:
+                bucket: minio_s3_bucket.data.id
+            - name: logs
+              manifest: |-
+                {
+                  "bucket": "${minio_s3_bucket.logs.id}",
+                  "key": "application.log",
+                  "tags": {
+                    "Environment": "production",
+                    "LogType": "application"
+                  }
+                }
+              references:
+                bucket: minio_s3_bucket.logs.id
+        argumentDocs:
+            bucket: (String) Name of the bucket
+            id: (String) The ID of this resource.
+            key: (String) Object key
+            tags: (Map of String) Map of tags to assign to the object
+        importStatements:
+            - |-
+              # Import using bucket name and object key separated by a slash
+              terraform import minio_s3_object_tags.example bucket_name/object_key
+    minio_server_config_api:
+        subCategory: Server
+        description: Manages MinIO API server configuration including request throttling, CORS, transition workers, stale upload cleanup, delete cleanup, list quorum, object version limits, and replication tuning. Removing an attribute from the configuration leaves the server's last value; only destroying the resource resets the subsystem to MinIO's defaults.
+        name: minio_server_config_api
+        title: minio_server_config_api Resource - terraform-provider-minio
+        examples:
+            - name: main
+              manifest: |-
+                {
+                  "cors_allow_origin": "https://app.example.com,https://admin.example.com",
+                  "root_access": true,
+                  "stale_uploads_cleanup_interval": "6h",
+                  "stale_uploads_expiry": "12h",
+                  "transition_workers": "200"
+                }
+        argumentDocs:
+            cluster_deadline: (String) Deadline for cluster read operations (e.g., "10s").
+            cors_allow_origin: (String) Comma-separated list of allowed CORS origins (e.g., "https://app.example.com").
+            delete_cleanup_interval: (String) Interval between delete cleanup runs (e.g., "5m"). Omit to leave the server value unchanged.
+            gzip_objects: (Boolean) Whether GetObject responses may be gzip-compressed for clients that accept it.
+            id: (String) The ID of this resource.
+            list_quorum: '(String) Quorum behavior for list operations: strict, reduced, disk, optimal or auto.'
+            object_max_versions: (String) Maximum object versions per object. Omit to leave the server value unchanged.
+            odirect: (Boolean) Whether reads and writes use direct I/O (O_DIRECT). The provider writes both odirect and disable_odirect, since MinIO keeps O_DIRECT on unless disable_odirect is on.
+            remote_transport_deadline: (String) Deadline for remote transport operations (e.g., "2h").
+            replication_max_lrg_workers: (String) Maximum number of replication workers per node for objects of 128 MiB or more. Must be between 1 and 10.
+            replication_max_workers: (String) Maximum number of concurrent replication workers. Must be between 1 and 500.
+            replication_priority: '(String) Replication priority: slow, fast or auto.'
+            requests_max: (String) Maximum concurrent API requests. Use 0 or empty for auto.
+            restart_required: (Boolean) Whether a MinIO server restart is required.
+            root_access: (Boolean) Whether root user (access/secret key) access is enabled for S3 API.
+            stale_uploads_cleanup_interval: (String) Interval between stale upload cleanup runs (e.g., "6h").
+            stale_uploads_expiry: (String) Duration after which incomplete multipart uploads are cleaned up (e.g., "24h").
+            sync_events: (Boolean) Enable synchronous bucket notification events.
+            transition_workers: (String) Number of ILM transition workers.
+        importStatements:
+            - terraform import minio_server_config_api.example api
+    minio_server_config_batch:
+        subCategory: Server
+        description: 'Manages the MinIO batch subsystem, which sets how long batch replication, key rotation and expiration jobs wait between objects. MinIO applies the change without a restart. The resource owns the subsystem: an attribute left out of the configuration is set to the MinIO default, and destroying the resource resets the subsystem to its defaults. The MINIO_BATCH_*_WORKERS_WAIT environment variables, when set on the server, take precedence over this configuration.'
+        name: minio_server_config_batch
+        title: minio_server_config_batch Resource - terraform-provider-minio
+        examples:
+            - name: main
+              manifest: |-
+                {
+                  "expiration_workers_wait": "1s",
+                  "keyrotation_workers_wait": "0ms",
+                  "replication_workers_wait": "100ms"
+                }
+        argumentDocs:
+            expiration_workers_wait: (String) Maximum time a batch expiration job sleeps between objects, to slow the job down. A Go duration such as "500ms" or "1s"; must not be negative. Defaults to "0ms" (no wait).
+            id: (String) The ID of this resource.
+            keyrotation_workers_wait: (String) Maximum time a batch key rotation job sleeps between objects, to slow the job down. A Go duration such as "500ms" or "1s"; must not be negative. Defaults to "0ms" (no wait).
+            replication_workers_wait: (String) Maximum time a batch replication job sleeps between objects, to slow the job down. A Go duration such as "500ms" or "1s"; must not be negative. Defaults to "0ms" (no wait).
+            restart_required: (Boolean) Whether a MinIO server restart is required.
+        importStatements:
+            - terraform import minio_server_config_batch.example batch
+    minio_server_config_browser:
+        subCategory: Server
+        description: Manages the security headers of the MinIO console. The browser subsystem controls the Content-Security-Policy, Strict-Transport-Security and Referrer-Policy headers served with console responses.
+        name: minio_server_config_browser
+        title: minio_server_config_browser Resource - terraform-provider-minio
+        examples:
+            - name: main
+              manifest: |-
+                {
+                  "csp_policy": "default-src 'self' https://console.example.com",
+                  "hsts_include_subdomains": true,
+                  "hsts_preload": false,
+                  "hsts_seconds": 31536000,
+                  "referrer_policy": "strict-origin-when-cross-origin"
+                }
+        argumentDocs:
+            csp_policy: (String) Value of the Content-Security-Policy response header, for example "default-src 'self' https://console.example.com". An empty value clears the policy and the server serves its built-in default. A value cannot end with a single quote because MinIO trims it; append a trailing ";" if a policy would otherwise end with one (for example "default-src 'self';").
+            hsts_include_subdomains: (Boolean) Whether the Strict-Transport-Security response header carries the includeSubDomains directive.
+            hsts_preload: (Boolean) Whether the Strict-Transport-Security response header carries the preload directive.
+            hsts_seconds: (Number) max-age in seconds of the Strict-Transport-Security response header. While this value is 0, the server sends no HSTS header.
+            id: (String) The ID of this resource.
+            referrer_policy: '(String) Value of the Referrer-Policy response header. One of: no-referrer, no-referrer-when-downgrade, origin, origin-when-cross-origin, same-origin, strict-origin, strict-origin-when-cross-origin, unsafe-url. An empty value clears the policy and the server serves its built-in default.'
+            restart_required: (Boolean) Whether a MinIO server restart is required.
+        importStatements:
+            - terraform import minio_server_config_browser.example browser
+    minio_server_config_compression:
+        subCategory: Server
+        description: Manages the MinIO object compression configuration. MinIO transparently compresses objects whose extension or mime type matches the configured lists.
+        name: minio_server_config_compression
+        title: minio_server_config_compression Resource - terraform-provider-minio
+        examples:
+            - name: main
+              manifest: |-
+                {
+                  "allow_encryption": false,
+                  "comment": "Compress text objects",
+                  "enable": true,
+                  "extensions": [
+                    ".txt",
+                    ".log",
+                    ".csv"
+                  ],
+                  "mime_types": [
+                    "text/*",
+                    "application/json"
+                  ]
+                }
+        argumentDocs:
+            allow_encryption: (Boolean) Whether compression is allowed for encrypted objects.
+            comment: (String) Comment or description for the compression configuration.
+            enable: (Boolean) Whether object compression is enabled.
+            extensions: (List of String) File extensions to compress, for example ".txt", ".log" or ".csv". Removing the attribute leaves the server's last value; set the list to [] to clear it.
+            id: (String) The ID of this resource.
+            mime_types: (List of String) Wildcard mime types to compress, for example "text/*" or "application/json". Removing the attribute leaves the server's last value; set the list to [] to clear it.
+            restart_required: (Boolean) Whether a MinIO server restart is required.
+        importStatements:
+            - terraform import minio_server_config_compression.example compression
+    minio_server_config_drive:
+        subCategory: Server
+        description: 'Manages the MinIO drive subsystem, which sets the per-call timeout of drive operations. MinIO applies the change without a restart. The resource owns the subsystem: leaving max_timeout out of the configuration sets the MinIO default, and destroying the resource resets the subsystem to its defaults. The MINIO_DRIVE_MAX_TIMEOUT environment variable, when set on the server, takes precedence over this configuration.'
+        name: minio_server_config_drive
+        title: minio_server_config_drive Resource - terraform-provider-minio
+        examples:
+            - name: main
+              manifest: |-
+                {
+                  "max_timeout": "45s"
+                }
+        argumentDocs:
+            id: (String) The ID of this resource.
+            max_timeout: (String) Maximum time a single drive operation may take before MinIO treats the drive as unresponsive. A Go duration longer than one second, such as "45s" or "2m". Defaults to "30s".
+            restart_required: (Boolean) Whether a MinIO server restart is required.
+        importStatements:
+            - terraform import minio_server_config_drive.example drive
+    minio_server_config_etcd:
+        subCategory: Server
+        description: Manages MinIO etcd configuration for federated deployments and external IAM storage.
+        name: minio_server_config_etcd
+        title: minio_server_config_etcd Resource - terraform-provider-minio
+        examples:
+            - name: federation
+              manifest: |-
+                {
+                  "endpoints": "http://etcd1:2379,http://etcd2:2379",
+                  "path_prefix": "/minio"
+                }
+        argumentDocs:
+            client_cert: (String) Path to client TLS certificate for etcd mTLS.
+            client_cert_key: (String, Sensitive) Path to client TLS private key for etcd mTLS.
+            comment: (String) Optional comment for the etcd configuration.
+            coredns_path: '(String) CoreDNS path for bucket DNS registration (default: "/skydns").'
+            endpoints: (String) Comma-separated list of etcd endpoint URLs (e.g., "http://etcd1:2379,http://etcd2:2379").
+            id: (String) The ID of this resource.
+            path_prefix: (String) Key prefix for MinIO data in etcd. Enables tenant isolation when set.
+            restart_required: (Boolean) Whether a MinIO server restart is required to apply the configuration. While it is true the read cannot tell a pending restart from an external change that was already restarted, so etcd config changed outside Terraform is only reported after the flag clears.
+        importStatements:
+            - terraform import minio_server_config_etcd.example example-id
+    minio_server_config_heal:
+        subCategory: Server
+        description: Manages MinIO object healing configuration. Controls background bitrot scanning and data repair settings.
+        name: minio_server_config_heal
+        title: minio_server_config_heal Resource - terraform-provider-minio
+        examples:
+            - name: main
+              manifest: |-
+                {
+                  "bitrotscan": "on",
+                  "max_io": "100",
+                  "max_sleep": "250ms"
+                }
+        argumentDocs:
+            bitrotscan: '(String) Bitrot scan mode: "on", "off", or cycle duration (e.g., "12m" for monthly).'
+            drive_workers: (String) Number of workers per drive for healing. Empty for auto (1/4 CPU cores).
+            id: (String) The ID of this resource.
+            max_io: (String) Maximum concurrent I/O operations for healing.
+            max_sleep: (String) Maximum sleep between heal operations (e.g., "250ms").
+            restart_required: (Boolean)
+        importStatements:
+            - terraform import minio_server_config_heal.example example-id
+    minio_server_config_ilm:
+        subCategory: Server
+        description: 'Manages the MinIO ILM subsystem, which sets the number of workers that transition objects to remote tiers and expire objects under lifecycle rules. MinIO applies the change without a restart. The resource owns the subsystem: an attribute left out of the configuration is set to the MinIO default, and destroying the resource resets the subsystem to its defaults. The MINIO_ILM_TRANSITION_WORKERS and MINIO_ILM_EXPIRATION_WORKERS environment variables, when set on the server, take precedence over this configuration.'
+        name: minio_server_config_ilm
+        title: minio_server_config_ilm Resource - terraform-provider-minio
+        examples:
+            - name: main
+              manifest: |-
+                {
+                  "expiration_workers": 200,
+                  "transition_workers": 50
+                }
+        argumentDocs:
+            expiration_workers: (Number) Number of workers that expire objects under lifecycle rules. Must be at least 1. Defaults to 100.
+            id: (String) The ID of this resource.
+            restart_required: (Boolean) Whether a MinIO server restart is required.
+            transition_workers: (Number) Number of workers that transition objects to remote tiers. Must be at least 1. Defaults to 100. The transition_workers key of the api subsystem (minio_server_config_api) sets the same worker pool, so manage it in one place only.
+        importStatements:
+            - terraform import minio_server_config_ilm.example ilm
+    minio_server_config_policy_plugin:
+        subCategory: Server
+        description: Manages the MinIO policy plugin configuration. While a URL is configured, MinIO sends every authorization decision to the external service at that URL (for example Open Policy Agent) instead of evaluating its own policies. The plugin only takes effect after a server restart, and while it is active every request is denied if the service is unavailable or answers no. Destroying the resource resets the stored configuration, but the running server keeps the plugin active until the next restart.
+        name: minio_server_config_policy_plugin
+        title: minio_server_config_policy_plugin Resource - terraform-provider-minio
+        examples:
+            - name: opa
+              manifest: |-
+                {
+                  "auth_token": "${var.webhook_token}",
+                  "comment": "Policy decisions are made by OPA",
+                  "enable_http2": true,
+                  "url": "http://opa:8181/v1/data/httpapi/authz"
+                }
+              references:
+                auth_token: var.webhook_token
+        argumentDocs:
+            auth_token: (String, Sensitive) Token sent as the Authorization header to the plugin endpoint. MinIO does not return this value on read; Terraform keeps the value from your configuration.
+            comment: (String) Comment or description for the policy plugin configuration.
+            enable_http2: (Boolean) Whether MinIO uses HTTP/2 to talk to the plugin endpoint.
+            id: (String) The ID of this resource.
+            restart_required: (Boolean) Whether a MinIO server restart is required.
+            url: (String) URL of the external authorization service. The plugin is active whenever this is non-empty.
+        importStatements:
+            - terraform import minio_server_config_policy_plugin.example policy_plugin
+    minio_server_config_region:
+        subCategory: Server
+        description: 'Manages the legacy MinIO region configuration. The site subsystem (minio_server_config_site) is the current replacement: it stores the site name and region, and when both are set its region takes precedence for the region MinIO reports. The two subsystems are stored independently, so setting one does not clear the other. The MINIO_REGION and MINIO_SITE_REGION environment variables override the stored values of both subsystems.'
+        name: minio_server_config_region
+        title: minio_server_config_region Resource - terraform-provider-minio
+        examples:
+            - name: main
+              manifest: |-
+                {
+                  "name": "us-east-1"
+                }
+        argumentDocs:
+            comment: (String) Region description.
+            id: (String) The ID of this resource.
+            name: (String) Region or site name (e.g., "us-east-1", "dc1-rack2").
+            restart_required: (Boolean) Whether a MinIO server restart is required.
+        importStatements:
+            - terraform import minio_server_config_region.example region
+    minio_server_config_scanner:
+        subCategory: Server
+        description: Manages MinIO object scanner configuration. The scanner handles background tasks like lifecycle expiration, healing, and versioning cleanup.
+        name: minio_server_config_scanner
+        title: minio_server_config_scanner Resource - terraform-provider-minio
+        examples:
+            - name: main
+              manifest: |-
+                {
+                  "speed": "slow"
+                }
+        argumentDocs:
+            cycle: (String) Time between full scanner cycles (e.g., "1m").
+            delay: (String) Scanner delay multiplier between operations.
+            excess_folders: (String) Alert threshold for excess folders per prefix.
+            excess_versions: (String) Alert threshold for excess object versions per prefix.
+            id: (String) The ID of this resource.
+            max_wait: (String) Maximum wait between scanner cycles (e.g., "15s").
+            restart_required: (Boolean) Whether a MinIO server restart is required.
+            speed: '(String) Scanner speed preset: fastest, fast, default, slow, or slowest.'
+        importStatements:
+            - terraform import minio_server_config_scanner.example scanner
+    minio_server_config_site:
+        subCategory: Server
+        description: Manages the MinIO site configuration (site name and region). The site subsystem replaces the legacy region subsystem managed by minio_server_config_region; when region is set here it takes precedence over the legacy region for the region MinIO reports.
+        name: minio_server_config_site
+        title: minio_server_config_site Resource - terraform-provider-minio
+        examples:
+            - name: main
+              manifest: |-
+                {
+                  "comment": "Primary datacenter",
+                  "name": "dc1-rack2",
+                  "region": "us-east-1"
+                }
+        argumentDocs:
+            comment: (String) Comment or description for the site configuration.
+            id: (String) The ID of this resource.
+            name: (String) Site name (e.g., "dc1-rack2").
+            region: (String) Region of the site (e.g., "us-east-1"). When set, it overrides the legacy region subsystem for the region MinIO reports. Removing the attribute or setting it to "" clears the site region.
+            restart_required: (Boolean) Whether a MinIO server restart is required.
+        importStatements:
+            - terraform import minio_server_config_site.example site
+    minio_server_config_storage_class:
+        subCategory: Server
+        description: Manages MinIO storage class configuration for erasure coding parity. Controls data protection levels for STANDARD and REDUCED_REDUNDANCY storage classes.
+        name: minio_server_config_storage_class
+        title: minio_server_config_storage_class Resource - terraform-provider-minio
+        examples:
+            - name: main
+              manifest: |-
+                {
+                  "rrs": "EC:2",
+                  "standard": "EC:4"
+                }
+        argumentDocs:
+            comment: (String) Optional comment for the storage class configuration.
+            id: (String) The ID of this resource.
+            restart_required: (Boolean) Whether a MinIO server restart is required to apply the configuration.
+            rrs: (String) Parity for REDUCED_REDUNDANCY storage class (e.g., "EC:2").
+            standard: (String) Parity for STANDARD storage class (e.g., "EC:4" for 4 parity drives).
+        importStatements:
+            - terraform import minio_server_config_storage_class.example example-id
+    minio_service_action:
+        subCategory: Server
+        description: Performs a one-shot MinIO service control operation (restart, stop, freeze, or unfreeze). This resource is not stateful - taking it down does not undo the action.
+        name: minio_service_action
+        title: minio_service_action Resource - terraform-provider-minio
+        examples:
+            - name: restart
+              manifest: |-
+                {
+                  "action": "restart",
+                  "triggers": {
+                    "when": "manual-trigger"
+                  }
+                }
+        argumentDocs:
+            action: '(String) The service action to perform. One of: freeze, unfreeze, restart, stop.'
+            create: (String)
+            executed_at: (String) RFC3339 timestamp of when the action was executed.
+            id: (String) The ID of this resource.
+            result: (String) Short text summary of what was done.
+            timeouts: (Block, Optional) (see below for nested schema)
+            triggers: (Map of String) Arbitrary map of strings to force re-execution when changed (like the terraform_data pattern).
+        importStatements: []
+    minio_site_replication:
+        subCategory: Replication
+        description: Provides a MinIO Site Replication resource. This allows you to configure and manage site replication across multiple MinIO clusters, synchronizing buckets, IAM policies, users, groups, and other configurations.
+        name: minio_site_replication
+        title: minio
+        examples:
+            - name: primary
+              manifest: |-
+                {
+                  "name": "my-cluster-replication",
+                  "site": [
+                    {
+                      "access_key": "minioadmin",
+                      "endpoint": "https://minio1.example.com",
+                      "name": "site1",
+                      "secret_key": "minio123"
+                    },
+                    {
+                      "access_key": "minioadmin",
+                      "endpoint": "https://minio2.example.com",
+                      "name": "site2",
+                      "secret_key": "minio456"
+                    },
+                    {
+                      "access_key": "minioadmin",
+                      "endpoint": "https://minio3.example.com",
+                      "name": "site3",
+                      "secret_key": "minio789"
+                    }
+                  ]
+                }
+            - name: primary_write_only
+              manifest: |-
+                {
+                  "name": "my-cluster-replication-write-only",
+                  "site": [
+                    {
+                      "access_key": "minioadmin",
+                      "endpoint": "https://minio1.example.com",
+                      "name": "site1",
+                      "secret_key_wo": "${tostring(ephemeral.vault_kv_secret_v2.site1_secret.data.secret_key)}",
+                      "secret_key_wo_version": 1
+                    },
+                    {
+                      "access_key": "minioadmin",
+                      "endpoint": "https://minio2.example.com",
+                      "name": "site2",
+                      "secret_key_wo": "${tostring(ephemeral.vault_kv_secret_v2.site2_secret.data.secret_key)}",
+                      "secret_key_wo_version": 1
+                    },
+                    {
+                      "access_key": "minioadmin",
+                      "endpoint": "https://minio3.example.com",
+                      "name": "site3",
+                      "secret_key_wo": "${tostring(ephemeral.vault_kv_secret_v2.site3_secret.data.secret_key)}",
+                      "secret_key_wo_version": 1
+                    }
+                  ]
+                }
+        argumentDocs:
+            access_key: '- (Required) Access key for the site. This value is stored in Terraform state but not returned by the MinIO API for security reasons.'
+            enabled: '- (Computed) Whether site replication is enabled.'
+            endpoint: '- (Required) MinIO server endpoint URL.'
+            id: '- The name of the site replication configuration.'
+            name: '- (Required, Forces new resource) Name of the site replication configuration.'
+            replicate_ilm_expiry: '- (Optional, Bool) Replicate ILM expiration rules across sites (default: false).'
+            secret_key: '- (Optional, Sensitive) Secret key for the site. This value is stored in Terraform state but not returned by the MinIO API for security reasons.'
+            secret_key_wo: '- (Optional, Write-only, Sensitive) Write-only secret key for the site.'
+            secret_key_wo_version: '- (Optional, Integer) Version for secret_key_wo. Increase the number to trigger rotation when using write-only secret.'
+            site: '- (Required) List of sites to replicate between. Minimum 2 sites required.'
+        importStatements:
+            - terraform import minio_site_replication.primary my-cluster-replication

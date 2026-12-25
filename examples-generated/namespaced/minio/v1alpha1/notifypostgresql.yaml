@@ -1,0 +1,17 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: NotifyPostgreSQL
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/notifypostgresql
+  labels:
+    testing.upbound.io/example-name: events
+  name: events
+  namespace: crossplane-system
+spec:
+  forProvider:
+    connectionStringSecretRef:
+      key: example-key
+      name: example-secret
+    format: namespace
+    name: primary
+    table: bucket_events

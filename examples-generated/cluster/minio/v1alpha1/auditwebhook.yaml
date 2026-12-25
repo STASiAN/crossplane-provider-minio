@@ -1,0 +1,18 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: AuditWebhook
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/auditwebhook
+  labels:
+    testing.upbound.io/example-name: splunk
+  name: splunk
+spec:
+  forProvider:
+    authTokenSecretRef:
+      key: example-key
+      name: example-secret
+      namespace: upbound-system
+    batchSize: 500
+    endpoint: https://splunk.example.com:8088/services/collector
+    name: splunk
+    queueSize: 100000

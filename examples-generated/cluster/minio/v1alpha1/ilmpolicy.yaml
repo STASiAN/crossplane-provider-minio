@@ -1,0 +1,71 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: ILMPolicy
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/ilmpolicy
+  labels:
+    testing.upbound.io/example-name: test_policy
+  name: test-policy
+spec:
+  forProvider:
+    bucketSelector:
+      matchLabels:
+        testing.upbound.io/example-name: bucket
+    rule:
+    - expiration: 90d
+      filter: documents/
+      id: rule1
+      status: Enabled
+      tags:
+        environment: test
+        type: document
+    - filter: backups/
+      id: rule2
+      status: Disabled
+      transition:
+      - days: 30d
+        storageClass: GLACIER
+    - filter: archives/
+      id: rule3
+      transition:
+      - date: "2027-12-31"
+        storageClass: STANDARD_IA
+    - filter: versioned-data/
+      id: rule4
+      noncurrentTransition:
+      - days: 45d
+        newerVersions: 3
+        storageClass: GLACIER
+    - filter: old-versions/
+      id: rule5
+      noncurrentExpiration:
+      - days: 365d
+        newerVersions: 5
+    - expiration: 180d
+      filter: logs/
+      id: rule6
+      tags:
+        retention: short-term
+        type: logs
+      transition:
+      - days: 60d
+        storageClass: STANDARD_IA
+    - expiredObjectDeleteMarker: true
+      filter: versioned/
+      id: rule7
+      noncurrentExpiration:
+      - days: 30d
+
+---
+
+apiVersion: minio.crossplane.io/v1alpha1
+kind: S3Bucket
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/ilmpolicy
+  labels:
+    testing.upbound.io/example-name: bucket
+  name: bucket
+spec:
+  forProvider:
+    bucket: bucket

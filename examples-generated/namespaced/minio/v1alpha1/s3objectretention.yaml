@@ -1,0 +1,17 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: S3ObjectRetention
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/s3objectretention
+  labels:
+    testing.upbound.io/example-name: compliance
+  name: compliance
+  namespace: crossplane-system
+spec:
+  forProvider:
+    bucketSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    key: important-doc.pdf
+    mode: COMPLIANCE
+    retainUntilDate: "2027-01-01T00:00:00Z"

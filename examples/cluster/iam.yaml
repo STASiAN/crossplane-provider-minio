@@ -1,0 +1,61 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: IAMPolicy
+metadata:
+  name: example-read
+spec:
+  forProvider:
+    name: example-read
+    policy: |
+      {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": ["s3:GetObject"],
+            "Resource": ["arn:aws:s3:::example/*"]
+          }
+        ]
+      }
+  providerConfigRef:
+    name: default
+---
+# The secret key is generated and published in the connection secret.
+apiVersion: minio.crossplane.io/v1alpha1
+kind: IAMUser
+metadata:
+  name: example
+spec:
+  forProvider:
+    name: example
+  providerConfigRef:
+    name: default
+  writeConnectionSecretToRef:
+    name: example-credentials
+    namespace: default
+---
+apiVersion: minio.crossplane.io/v1alpha1
+kind: IAMUserPolicyAttachment
+metadata:
+  name: example-read
+spec:
+  forProvider:
+    userNameRef:
+      name: example
+    policyNameRef:
+      name: example-read
+  providerConfigRef:
+    name: default
+---
+apiVersion: minio.crossplane.io/v1alpha1
+kind: IAMServiceAccount
+metadata:
+  name: example
+spec:
+  forProvider:
+    targetUserRef:
+      name: example
+  providerConfigRef:
+    name: default
+  writeConnectionSecretToRef:
+    name: example-credentials
+    namespace: default

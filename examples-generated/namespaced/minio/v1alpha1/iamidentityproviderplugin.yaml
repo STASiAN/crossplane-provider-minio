@@ -1,0 +1,18 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: IAMIdentityProviderPlugin
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/iamidentityproviderplugin
+  labels:
+    testing.upbound.io/example-name: default
+  name: default
+  namespace: crossplane-system
+spec:
+  forProvider:
+    authTokenSecretRef:
+      key: example-key
+      name: example-secret
+    comment: Managed by Terraform
+    roleId: custom-idp
+    rolePolicy: readonly
+    url: https://idp-plugin.example.com/authenticate

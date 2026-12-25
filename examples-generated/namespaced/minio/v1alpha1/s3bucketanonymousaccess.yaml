@@ -1,0 +1,30 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: S3BucketAnonymousAccess
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/s3bucketanonymousaccess
+  labels:
+    testing.upbound.io/example-name: read_only
+  name: read-only
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accessType: public-read
+    bucketSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+
+---
+
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: S3Bucket
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3bucketanonymousaccess
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: crossplane-system
+spec:
+  forProvider:
+    bucket: public-assets

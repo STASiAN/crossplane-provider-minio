@@ -1,0 +1,13 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: ServerConfigHeal
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/serverconfigheal
+  labels:
+    testing.upbound.io/example-name: main
+  name: main
+spec:
+  forProvider:
+    bitrotscan: "on"
+    maxIo: "100"
+    maxSleep: 250ms

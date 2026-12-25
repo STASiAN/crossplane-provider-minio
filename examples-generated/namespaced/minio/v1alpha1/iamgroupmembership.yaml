@@ -1,0 +1,63 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: IAMGroupMembership
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/iamgroupmembership
+  labels:
+    testing.upbound.io/example-name: developer
+  name: developer
+  namespace: crossplane-system
+spec:
+  forProvider:
+    groupSelector:
+      matchLabels:
+        testing.upbound.io/example-name: developer
+    name: tf-testing-group-membership
+    usersRefs:
+    - name: user_one
+    - name: user_two
+
+---
+
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: IAMGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/iamgroupmembership
+  labels:
+    testing.upbound.io/example-name: developer
+  name: developer
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: developer
+
+---
+
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: IAMUser
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/iamgroupmembership
+  labels:
+    testing.upbound.io/example-name: user_one
+  name: user-one
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: test-user
+
+---
+
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: IAMUser
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/iamgroupmembership
+  labels:
+    testing.upbound.io/example-name: user_two
+  name: user-two
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: test-user-two

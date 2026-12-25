@@ -1,0 +1,11 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: ServerConfigScanner
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/serverconfigscanner
+  labels:
+    testing.upbound.io/example-name: main
+  name: main
+spec:
+  forProvider:
+    speed: slow

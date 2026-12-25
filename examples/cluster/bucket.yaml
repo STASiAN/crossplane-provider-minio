@@ -1,0 +1,49 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: S3Bucket
+metadata:
+  name: example
+spec:
+  forProvider:
+    bucket: example
+  providerConfigRef:
+    name: default
+---
+apiVersion: minio.crossplane.io/v1alpha1
+kind: S3BucketVersioning
+metadata:
+  name: example
+spec:
+  forProvider:
+    bucketRef:
+      name: example
+    versioningConfiguration:
+      - status: Enabled
+  providerConfigRef:
+    name: default
+---
+apiVersion: minio.crossplane.io/v1alpha1
+kind: S3BucketServerSideEncryption
+metadata:
+  name: example
+spec:
+  forProvider:
+    bucketRef:
+      name: example
+    encryptionType: AES256
+  providerConfigRef:
+    name: default
+---
+apiVersion: minio.crossplane.io/v1alpha1
+kind: ILMPolicy
+metadata:
+  name: example
+spec:
+  forProvider:
+    bucketRef:
+      name: example
+    rule:
+      - id: expire-logs
+        filter: logs/
+        expiration: 30d
+  providerConfigRef:
+    name: default

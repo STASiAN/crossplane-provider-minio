@@ -1,0 +1,29 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: IAMAccessKey
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/iamaccesskey
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: crossplane-system
+spec:
+  forProvider:
+    userSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example_user
+
+---
+
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: IAMUser
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/iamaccesskey
+  labels:
+    testing.upbound.io/example-name: example_user
+  name: example-user
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example-user

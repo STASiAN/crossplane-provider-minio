@@ -1,0 +1,19 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: NotifyMQTT
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/notifymqtt
+  labels:
+    testing.upbound.io/example-name: iot
+  name: iot
+spec:
+  forProvider:
+    broker: tcp://mqtt.example.com:1883
+    name: iot
+    passwordSecretRef:
+      key: example-key
+      name: example-secret
+      namespace: upbound-system
+    qos: 1
+    topic: minio/events
+    username: minio

@@ -1,0 +1,41 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: IAMLDAPUserPolicyAttachment
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/iamldapuserpolicyattachment
+  labels:
+    testing.upbound.io/example-name: developer
+  name: developer
+spec:
+  forProvider:
+    policyNameSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_policy
+    userDn: CN=developer,OU=Unit,DC=example,DC=com
+
+---
+
+apiVersion: minio.crossplane.io/v1alpha1
+kind: IAMPolicy
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/iamldapuserpolicyattachment
+  labels:
+    testing.upbound.io/example-name: test_policy
+  name: test-policy
+spec:
+  forProvider:
+    name: state-terraform-s3
+    policy: |
+      {
+        "Version":"2012-10-17",
+        "Statement": [
+          {
+            "Sid":"ListAllBucket",
+            "Effect": "Allow",
+            "Action": ["s3:PutObject"],
+            "Principal":"*",
+            "Resource": "arn:aws:s3:::state-terraform-s3/*"
+          }
+        ]
+      }

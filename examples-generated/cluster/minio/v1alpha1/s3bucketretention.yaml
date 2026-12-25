@@ -1,0 +1,32 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: S3BucketRetention
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/s3bucketretention
+  labels:
+    testing.upbound.io/example-name: test_retention
+  name: test-retention
+spec:
+  forProvider:
+    bucketSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_bucket
+    mode: GOVERNANCE
+    unit: YEARS
+    validityPeriod: 1
+
+---
+
+apiVersion: minio.crossplane.io/v1alpha1
+kind: S3Bucket
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3bucketretention
+  labels:
+    testing.upbound.io/example-name: test_bucket
+  name: test-bucket
+spec:
+  forProvider:
+    bucket: test-retention-bucket
+    forceDestroy: true
+    objectLocking: true

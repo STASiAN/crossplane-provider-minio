@@ -1,0 +1,43 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: IAMGroupPolicy
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/iamgrouppolicy
+  labels:
+    testing.upbound.io/example-name: test_policy
+  name: test-policy
+  namespace: crossplane-system
+spec:
+  forProvider:
+    groupSelector:
+      matchLabels:
+        testing.upbound.io/example-name: developer
+    name: state-terraform-s3
+    policy: |
+      {
+        "Version":"2012-10-17",
+        "Statement": [
+          {
+            "Sid":"ListAllBucket",
+            "Effect": "Allow",
+            "Action": ["s3:PutObject"],
+            "Principal":"*",
+            "Resource": "arn:aws:s3:::state-terraform-s3/*"
+          }
+        ]
+      }
+
+---
+
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: IAMGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/iamgrouppolicy
+  labels:
+    testing.upbound.io/example-name: developer
+  name: developer
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: developer

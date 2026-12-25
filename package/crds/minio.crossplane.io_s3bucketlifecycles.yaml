@@ -1,0 +1,1000 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
+  name: s3bucketlifecycles.minio.crossplane.io
+spec:
+  group: minio.crossplane.io
+  names:
+    categories:
+    - crossplane
+    - managed
+    - minio
+    kind: S3BucketLifecycle
+    listKind: S3BucketLifecycleList
+    plural: s3bucketlifecycles
+    singular: s3bucketlifecycle
+  scope: Cluster
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Synced')].status
+      name: SYNCED
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: READY
+      type: string
+    - jsonPath: .metadata.annotations.crossplane\.io/external-name
+      name: EXTERNAL-NAME
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: AGE
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: S3BucketLifecycle is the Schema for the S3BucketLifecycles API.
+          Manages S3 bucket lifecycle configuration (expiration, transitions, noncurrent
+          version handling, and multipart upload cleanup). Provides AWS S3 parity
+          with aws_s3_bucket_lifecycle_configuration. Do not configure both minio_s3_bucket_lifecycle
+          and minio_ilm_policy for the same bucket.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: S3BucketLifecycleSpec defines the desired state of S3BucketLifecycle
+            properties:
+              deletionPolicy:
+                default: Delete
+                description: |-
+                  DeletionPolicy specifies what will happen to the underlying external
+                  when this managed resource is deleted - either "Delete" or "Orphan" the
+                  external resource.
+                  This field is planned to be deprecated in favor of the ManagementPolicies
+                  field in a future release. Currently, both could be set independently and
+                  non-default values would be honored if the feature flag is enabled.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                enum:
+                - Orphan
+                - Delete
+                type: string
+              forProvider:
+                properties:
+                  bucket:
+                    description: |-
+                      (String) Name of the bucket to apply the lifecycle configuration to.
+                      Name of the bucket to apply the lifecycle configuration to.
+                    type: string
+                  bucketRef:
+                    description: Reference to a S3Bucket in minio to populate bucket.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  bucketSelector:
+                    description: Selector for a S3Bucket in minio to populate bucket.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  rule:
+                    description: |-
+                      (Block List, Min: 1) Lifecycle rules. Evaluated in order; if multiple rules match an object, MinIO applies the most restrictive expiration/transition. (see below for nested schema)
+                      Lifecycle rules. Evaluated in order; if multiple rules match an object, MinIO applies the most restrictive expiration/transition.
+                    items:
+                      properties:
+                        abortIncompleteMultipartUpload:
+                          description: |-
+                            based filters on the rule. (see below for nested schema)
+                            Aborts and cleans up incomplete multipart uploads after a configurable number of days. Cannot be combined with tag-based filters on the rule.
+                          items:
+                            properties:
+                              daysAfterInitiation:
+                                description: |-
+                                  (Number) Number of days since upload initiation after which the multipart upload is aborted.
+                                  Number of days since upload initiation after which the multipart upload is aborted.
+                                format: int64
+                                type: integer
+                            type: object
+                          type: array
+                        expiration:
+                          description: |-
+                            (Block List, Max: 1) Expiration for current object versions. (see below for nested schema)
+                            Expiration for current object versions.
+                          items:
+                            properties:
+                              date:
+                                description: |-
+                                  MM-DD) after which objects expire. Mutually exclusive with days.
+                                  Absolute date (YYYY-MM-DD) after which objects expire. Mutually exclusive with `days`.
+                                type: string
+                              days:
+                                description: |-
+                                  (Number) Number of days after object creation before expiration.
+                                  Number of days after object creation before expiration.
+                                format: int64
+                                type: integer
+                              expiredObjectDeleteMarker:
+                                description: |-
+                                  object delete markers when the object has no remaining non-current versions.
+                                  If true, remove expired-object delete markers when the object has no remaining non-current versions.
+                                type: boolean
+                            type: object
+                          type: array
+                        filter:
+                          description: |-
+                            (Block List, Max: 1) Filter identifying one or more objects to which the rule applies. Omit to match all objects in the bucket. (see below for nested schema)
+                            Filter identifying one or more objects to which the rule applies. Omit to match all objects in the bucket.
+                          items:
+                            properties:
+                              and:
+                                description: |-
+                                  (Block List, Max: 1) Composite filter (AND of prefix, tags, and object size bounds). Use when combining more than one condition. (see below for nested schema)
+                                  Composite filter (AND of prefix, tags, and object size bounds). Use when combining more than one condition.
+                                items:
+                                  properties:
+                                    objectSizeGreaterThan:
+                                      description: (Number) Minimum object size in
+                                        bytes for the rule to apply.
+                                      format: int64
+                                      type: integer
+                                    objectSizeLessThan:
+                                      description: (Number) Maximum object size in
+                                        bytes for the rule to apply.
+                                      format: int64
+                                      type: integer
+                                    prefix:
+                                      description: (String) Prefix identifying one
+                                        or more objects to which the rule applies.
+                                        Cannot be combined with tag at the top level;
+                                        use and for composite filters.
+                                      type: string
+                                    tags:
+                                      additionalProperties:
+                                        type: string
+                                      description: (Map of String)
+                                      type: object
+                                      x-kubernetes-map-type: granular
+                                  type: object
+                                type: array
+                              objectSizeGreaterThan:
+                                description: |-
+                                  (Number) Minimum object size in bytes for the rule to apply.
+                                  Minimum object size in bytes for the rule to apply.
+                                format: int64
+                                type: integer
+                              objectSizeLessThan:
+                                description: |-
+                                  (Number) Maximum object size in bytes for the rule to apply.
+                                  Maximum object size in bytes for the rule to apply.
+                                format: int64
+                                type: integer
+                              prefix:
+                                description: |-
+                                  (String) Prefix identifying one or more objects to which the rule applies. Cannot be combined with tag at the top level; use and for composite filters.
+                                  Prefix identifying one or more objects to which the rule applies. Cannot be combined with `tag` at the top level; use `and` for composite filters.
+                                type: string
+                              tag:
+                                description: |-
+                                  tag or prefix+tag composite filters. (see below for nested schema)
+                                  Single tag to match. Use `and` for multi-tag or prefix+tag composite filters.
+                                items:
+                                  properties:
+                                    key:
+                                      description: (String)
+                                      type: string
+                                    value:
+                                      description: (String)
+                                      type: string
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                        id:
+                          description: |-
+                            (String) The ID of this resource.
+                            Unique identifier for the rule (max 255 chars).
+                          type: string
+                        noncurrentVersionExpiration:
+                          description: |-
+                            current object versions. Requires versioning enabled on the bucket. (see below for nested schema)
+                            Expiration for non-current object versions. Requires versioning enabled on the bucket.
+                          items:
+                            properties:
+                              newerNoncurrentVersions:
+                                description: |-
+                                  current versions to retain regardless of noncurrent_days.
+                                  Number of non-current versions to retain regardless of `noncurrent_days`.
+                                format: int64
+                                type: integer
+                              noncurrentDays:
+                                description: |-
+                                  current versions expire.
+                                  Number of days after which non-current versions expire.
+                                format: int64
+                                type: integer
+                            type: object
+                          type: array
+                        noncurrentVersionTransition:
+                          description: |-
+                            current object versions to another storage class. Requires versioning enabled on the bucket. (see below for nested schema)
+                            Transition for non-current object versions to another storage class. Requires versioning enabled on the bucket.
+                          items:
+                            properties:
+                              newerNoncurrentVersions:
+                                description: |-
+                                  current versions to retain regardless of noncurrent_days.
+                                  Number of non-current versions to retain in the current class.
+                                format: int64
+                                type: integer
+                              noncurrentDays:
+                                description: |-
+                                  current versions expire.
+                                  Number of days after becoming non-current before the transition applies.
+                                format: int64
+                                type: integer
+                              storageClass:
+                                description: (String)
+                                type: string
+                            type: object
+                          type: array
+                        status:
+                          description: |-
+                            (String) Whether the rule is currently applied. One of Enabled or Disabled. Defaults to Enabled.
+                            Whether the rule is currently applied. One of `Enabled` or `Disabled`. Defaults to `Enabled`.
+                          type: string
+                        transition:
+                          description: |-
+                            stage transitions. (see below for nested schema)
+                            Transition for current object versions to another storage class. Only one transition per rule; add additional rules for multi-stage transitions.
+                          items:
+                            properties:
+                              date:
+                                description: |-
+                                  MM-DD) after which objects expire. Mutually exclusive with days.
+                                  Absolute date (YYYY-MM-DD) after which transition occurs. Mutually exclusive with `days`.
+                                type: string
+                              days:
+                                description: |-
+                                  (Number) Number of days after object creation before expiration.
+                                  Number of days after object creation before transition. Set to `0` to transition objects immediately.
+                                format: int64
+                                type: integer
+                              storageClass:
+                                description: |-
+                                  (String)
+                                  Target storage class for the transition (e.g. `GLACIER`, `STANDARD_IA`, or a custom MinIO tier).
+                                type: string
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                type: object
+              initProvider:
+                description: |-
+                  THIS IS A BETA FIELD. It will be honored
+                  unless the Management Policies feature flag is disabled.
+                  InitProvider holds the same fields as ForProvider, with the exception
+                  of Identifier and other resource reference fields. The fields that are
+                  in InitProvider are merged into ForProvider when the resource is created.
+                  The same fields are also added to the terraform ignore_changes hook, to
+                  avoid updating them after creation. This is useful for fields that are
+                  required on creation, but we do not desire to update them after creation,
+                  for example because of an external controller is managing them, like an
+                  autoscaler.
+                properties:
+                  bucket:
+                    description: |-
+                      (String) Name of the bucket to apply the lifecycle configuration to.
+                      Name of the bucket to apply the lifecycle configuration to.
+                    type: string
+                  bucketRef:
+                    description: Reference to a S3Bucket in minio to populate bucket.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  bucketSelector:
+                    description: Selector for a S3Bucket in minio to populate bucket.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  rule:
+                    description: |-
+                      (Block List, Min: 1) Lifecycle rules. Evaluated in order; if multiple rules match an object, MinIO applies the most restrictive expiration/transition. (see below for nested schema)
+                      Lifecycle rules. Evaluated in order; if multiple rules match an object, MinIO applies the most restrictive expiration/transition.
+                    items:
+                      properties:
+                        abortIncompleteMultipartUpload:
+                          description: |-
+                            based filters on the rule. (see below for nested schema)
+                            Aborts and cleans up incomplete multipart uploads after a configurable number of days. Cannot be combined with tag-based filters on the rule.
+                          items:
+                            properties:
+                              daysAfterInitiation:
+                                description: |-
+                                  (Number) Number of days since upload initiation after which the multipart upload is aborted.
+                                  Number of days since upload initiation after which the multipart upload is aborted.
+                                format: int64
+                                type: integer
+                            type: object
+                          type: array
+                        expiration:
+                          description: |-
+                            (Block List, Max: 1) Expiration for current object versions. (see below for nested schema)
+                            Expiration for current object versions.
+                          items:
+                            properties:
+                              date:
+                                description: |-
+                                  MM-DD) after which objects expire. Mutually exclusive with days.
+                                  Absolute date (YYYY-MM-DD) after which objects expire. Mutually exclusive with `days`.
+                                type: string
+                              days:
+                                description: |-
+                                  (Number) Number of days after object creation before expiration.
+                                  Number of days after object creation before expiration.
+                                format: int64
+                                type: integer
+                              expiredObjectDeleteMarker:
+                                description: |-
+                                  object delete markers when the object has no remaining non-current versions.
+                                  If true, remove expired-object delete markers when the object has no remaining non-current versions.
+                                type: boolean
+                            type: object
+                          type: array
+                        filter:
+                          description: |-
+                            (Block List, Max: 1) Filter identifying one or more objects to which the rule applies. Omit to match all objects in the bucket. (see below for nested schema)
+                            Filter identifying one or more objects to which the rule applies. Omit to match all objects in the bucket.
+                          items:
+                            properties:
+                              and:
+                                description: |-
+                                  (Block List, Max: 1) Composite filter (AND of prefix, tags, and object size bounds). Use when combining more than one condition. (see below for nested schema)
+                                  Composite filter (AND of prefix, tags, and object size bounds). Use when combining more than one condition.
+                                items:
+                                  properties:
+                                    objectSizeGreaterThan:
+                                      description: (Number) Minimum object size in
+                                        bytes for the rule to apply.
+                                      format: int64
+                                      type: integer
+                                    objectSizeLessThan:
+                                      description: (Number) Maximum object size in
+                                        bytes for the rule to apply.
+                                      format: int64
+                                      type: integer
+                                    prefix:
+                                      description: (String) Prefix identifying one
+                                        or more objects to which the rule applies.
+                                        Cannot be combined with tag at the top level;
+                                        use and for composite filters.
+                                      type: string
+                                    tags:
+                                      additionalProperties:
+                                        type: string
+                                      description: (Map of String)
+                                      type: object
+                                      x-kubernetes-map-type: granular
+                                  type: object
+                                type: array
+                              objectSizeGreaterThan:
+                                description: |-
+                                  (Number) Minimum object size in bytes for the rule to apply.
+                                  Minimum object size in bytes for the rule to apply.
+                                format: int64
+                                type: integer
+                              objectSizeLessThan:
+                                description: |-
+                                  (Number) Maximum object size in bytes for the rule to apply.
+                                  Maximum object size in bytes for the rule to apply.
+                                format: int64
+                                type: integer
+                              prefix:
+                                description: |-
+                                  (String) Prefix identifying one or more objects to which the rule applies. Cannot be combined with tag at the top level; use and for composite filters.
+                                  Prefix identifying one or more objects to which the rule applies. Cannot be combined with `tag` at the top level; use `and` for composite filters.
+                                type: string
+                              tag:
+                                description: |-
+                                  tag or prefix+tag composite filters. (see below for nested schema)
+                                  Single tag to match. Use `and` for multi-tag or prefix+tag composite filters.
+                                items:
+                                  properties:
+                                    key:
+                                      description: (String)
+                                      type: string
+                                    value:
+                                      description: (String)
+                                      type: string
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                        id:
+                          description: |-
+                            (String) The ID of this resource.
+                            Unique identifier for the rule (max 255 chars).
+                          type: string
+                        noncurrentVersionExpiration:
+                          description: |-
+                            current object versions. Requires versioning enabled on the bucket. (see below for nested schema)
+                            Expiration for non-current object versions. Requires versioning enabled on the bucket.
+                          items:
+                            properties:
+                              newerNoncurrentVersions:
+                                description: |-
+                                  current versions to retain regardless of noncurrent_days.
+                                  Number of non-current versions to retain regardless of `noncurrent_days`.
+                                format: int64
+                                type: integer
+                              noncurrentDays:
+                                description: |-
+                                  current versions expire.
+                                  Number of days after which non-current versions expire.
+                                format: int64
+                                type: integer
+                            type: object
+                          type: array
+                        noncurrentVersionTransition:
+                          description: |-
+                            current object versions to another storage class. Requires versioning enabled on the bucket. (see below for nested schema)
+                            Transition for non-current object versions to another storage class. Requires versioning enabled on the bucket.
+                          items:
+                            properties:
+                              newerNoncurrentVersions:
+                                description: |-
+                                  current versions to retain regardless of noncurrent_days.
+                                  Number of non-current versions to retain in the current class.
+                                format: int64
+                                type: integer
+                              noncurrentDays:
+                                description: |-
+                                  current versions expire.
+                                  Number of days after becoming non-current before the transition applies.
+                                format: int64
+                                type: integer
+                              storageClass:
+                                description: (String)
+                                type: string
+                            type: object
+                          type: array
+                        status:
+                          description: |-
+                            (String) Whether the rule is currently applied. One of Enabled or Disabled. Defaults to Enabled.
+                            Whether the rule is currently applied. One of `Enabled` or `Disabled`. Defaults to `Enabled`.
+                          type: string
+                        transition:
+                          description: |-
+                            stage transitions. (see below for nested schema)
+                            Transition for current object versions to another storage class. Only one transition per rule; add additional rules for multi-stage transitions.
+                          items:
+                            properties:
+                              date:
+                                description: |-
+                                  MM-DD) after which objects expire. Mutually exclusive with days.
+                                  Absolute date (YYYY-MM-DD) after which transition occurs. Mutually exclusive with `days`.
+                                type: string
+                              days:
+                                description: |-
+                                  (Number) Number of days after object creation before expiration.
+                                  Number of days after object creation before transition. Set to `0` to transition objects immediately.
+                                format: int64
+                                type: integer
+                              storageClass:
+                                description: |-
+                                  (String)
+                                  Target storage class for the transition (e.g. `GLACIER`, `STANDARD_IA`, or a custom MinIO tier).
+                                type: string
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                type: object
+              managementPolicies:
+                default:
+                - '*'
+                description: |-
+                  THIS IS A BETA FIELD. It is on by default but can be opted out
+                  through a Crossplane feature flag.
+                  ManagementPolicies specify the array of actions Crossplane is allowed to
+                  take on the managed and external resources.
+                  This field is planned to replace the DeletionPolicy field in a future
+                  release. Currently, both could be set independently and non-default
+                  values would be honored if the feature flag is enabled. If both are
+                  custom, the DeletionPolicy field will be ignored.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                  and this one: https://github.com/crossplane/crossplane/blob/444267e84783136daa93568b364a5f01228cacbe/design/one-pager-ignore-changes.md
+                items:
+                  description: |-
+                    A ManagementAction represents an action that the Crossplane controllers
+                    can take on an external resource.
+                  enum:
+                  - Observe
+                  - Create
+                  - Update
+                  - Delete
+                  - LateInitialize
+                  - '*'
+                  type: string
+                type: array
+              providerConfigRef:
+                default:
+                  name: default
+                description: |-
+                  ProviderConfigReference specifies how the provider that will be used to
+                  create, observe, update, and delete this managed resource should be
+                  configured.
+                properties:
+                  name:
+                    description: Name of the referenced object.
+                    type: string
+                  policy:
+                    description: Policies for referencing.
+                    properties:
+                      resolution:
+                        default: Required
+                        description: |-
+                          Resolution specifies whether resolution of this reference is required.
+                          The default is 'Required', which means the reconcile will fail if the
+                          reference cannot be resolved. 'Optional' means this reference will be
+                          a no-op if it cannot be resolved.
+                        enum:
+                        - Required
+                        - Optional
+                        type: string
+                      resolve:
+                        description: |-
+                          Resolve specifies when this reference should be resolved. The default
+                          is 'IfNotPresent', which will attempt to resolve the reference only when
+                          the corresponding field is not present. Use 'Always' to resolve the
+                          reference on every reconcile.
+                        enum:
+                        - Always
+                        - IfNotPresent
+                        type: string
+                    type: object
+                required:
+                - name
+                type: object
+              writeConnectionSecretToRef:
+                description: |-
+                  WriteConnectionSecretToReference specifies the namespace and name of a
+                  Secret to which any connection details for this managed resource should
+                  be written. Connection details frequently include the endpoint, username,
+                  and password required to connect to the managed resource.
+                properties:
+                  name:
+                    description: Name of the secret.
+                    type: string
+                  namespace:
+                    description: Namespace of the secret.
+                    type: string
+                required:
+                - name
+                - namespace
+                type: object
+            required:
+            - forProvider
+            type: object
+            x-kubernetes-validations:
+            - message: spec.forProvider.rule is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.rule)
+                || (has(self.initProvider) && has(self.initProvider.rule))'
+          status:
+            description: S3BucketLifecycleStatus defines the observed state of S3BucketLifecycle.
+            properties:
+              atProvider:
+                properties:
+                  bucket:
+                    description: |-
+                      (String) Name of the bucket to apply the lifecycle configuration to.
+                      Name of the bucket to apply the lifecycle configuration to.
+                    type: string
+                  id:
+                    description: (String) The ID of this resource.
+                    type: string
+                  rule:
+                    description: |-
+                      (Block List, Min: 1) Lifecycle rules. Evaluated in order; if multiple rules match an object, MinIO applies the most restrictive expiration/transition. (see below for nested schema)
+                      Lifecycle rules. Evaluated in order; if multiple rules match an object, MinIO applies the most restrictive expiration/transition.
+                    items:
+                      properties:
+                        abortIncompleteMultipartUpload:
+                          description: |-
+                            based filters on the rule. (see below for nested schema)
+                            Aborts and cleans up incomplete multipart uploads after a configurable number of days. Cannot be combined with tag-based filters on the rule.
+                          items:
+                            properties:
+                              daysAfterInitiation:
+                                description: |-
+                                  (Number) Number of days since upload initiation after which the multipart upload is aborted.
+                                  Number of days since upload initiation after which the multipart upload is aborted.
+                                format: int64
+                                type: integer
+                            type: object
+                          type: array
+                        expiration:
+                          description: |-
+                            (Block List, Max: 1) Expiration for current object versions. (see below for nested schema)
+                            Expiration for current object versions.
+                          items:
+                            properties:
+                              date:
+                                description: |-
+                                  MM-DD) after which objects expire. Mutually exclusive with days.
+                                  Absolute date (YYYY-MM-DD) after which objects expire. Mutually exclusive with `days`.
+                                type: string
+                              days:
+                                description: |-
+                                  (Number) Number of days after object creation before expiration.
+                                  Number of days after object creation before expiration.
+                                format: int64
+                                type: integer
+                              expiredObjectDeleteMarker:
+                                description: |-
+                                  object delete markers when the object has no remaining non-current versions.
+                                  If true, remove expired-object delete markers when the object has no remaining non-current versions.
+                                type: boolean
+                            type: object
+                          type: array
+                        filter:
+                          description: |-
+                            (Block List, Max: 1) Filter identifying one or more objects to which the rule applies. Omit to match all objects in the bucket. (see below for nested schema)
+                            Filter identifying one or more objects to which the rule applies. Omit to match all objects in the bucket.
+                          items:
+                            properties:
+                              and:
+                                description: |-
+                                  (Block List, Max: 1) Composite filter (AND of prefix, tags, and object size bounds). Use when combining more than one condition. (see below for nested schema)
+                                  Composite filter (AND of prefix, tags, and object size bounds). Use when combining more than one condition.
+                                items:
+                                  properties:
+                                    objectSizeGreaterThan:
+                                      description: (Number) Minimum object size in
+                                        bytes for the rule to apply.
+                                      format: int64
+                                      type: integer
+                                    objectSizeLessThan:
+                                      description: (Number) Maximum object size in
+                                        bytes for the rule to apply.
+                                      format: int64
+                                      type: integer
+                                    prefix:
+                                      description: (String) Prefix identifying one
+                                        or more objects to which the rule applies.
+                                        Cannot be combined with tag at the top level;
+                                        use and for composite filters.
+                                      type: string
+                                    tags:
+                                      additionalProperties:
+                                        type: string
+                                      description: (Map of String)
+                                      type: object
+                                      x-kubernetes-map-type: granular
+                                  type: object
+                                type: array
+                              objectSizeGreaterThan:
+                                description: |-
+                                  (Number) Minimum object size in bytes for the rule to apply.
+                                  Minimum object size in bytes for the rule to apply.
+                                format: int64
+                                type: integer
+                              objectSizeLessThan:
+                                description: |-
+                                  (Number) Maximum object size in bytes for the rule to apply.
+                                  Maximum object size in bytes for the rule to apply.
+                                format: int64
+                                type: integer
+                              prefix:
+                                description: |-
+                                  (String) Prefix identifying one or more objects to which the rule applies. Cannot be combined with tag at the top level; use and for composite filters.
+                                  Prefix identifying one or more objects to which the rule applies. Cannot be combined with `tag` at the top level; use `and` for composite filters.
+                                type: string
+                              tag:
+                                description: |-
+                                  tag or prefix+tag composite filters. (see below for nested schema)
+                                  Single tag to match. Use `and` for multi-tag or prefix+tag composite filters.
+                                items:
+                                  properties:
+                                    key:
+                                      description: (String)
+                                      type: string
+                                    value:
+                                      description: (String)
+                                      type: string
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                        id:
+                          description: |-
+                            (String) The ID of this resource.
+                            Unique identifier for the rule (max 255 chars).
+                          type: string
+                        noncurrentVersionExpiration:
+                          description: |-
+                            current object versions. Requires versioning enabled on the bucket. (see below for nested schema)
+                            Expiration for non-current object versions. Requires versioning enabled on the bucket.
+                          items:
+                            properties:
+                              newerNoncurrentVersions:
+                                description: |-
+                                  current versions to retain regardless of noncurrent_days.
+                                  Number of non-current versions to retain regardless of `noncurrent_days`.
+                                format: int64
+                                type: integer
+                              noncurrentDays:
+                                description: |-
+                                  current versions expire.
+                                  Number of days after which non-current versions expire.
+                                format: int64
+                                type: integer
+                            type: object
+                          type: array
+                        noncurrentVersionTransition:
+                          description: |-
+                            current object versions to another storage class. Requires versioning enabled on the bucket. (see below for nested schema)
+                            Transition for non-current object versions to another storage class. Requires versioning enabled on the bucket.
+                          items:
+                            properties:
+                              newerNoncurrentVersions:
+                                description: |-
+                                  current versions to retain regardless of noncurrent_days.
+                                  Number of non-current versions to retain in the current class.
+                                format: int64
+                                type: integer
+                              noncurrentDays:
+                                description: |-
+                                  current versions expire.
+                                  Number of days after becoming non-current before the transition applies.
+                                format: int64
+                                type: integer
+                              storageClass:
+                                description: (String)
+                                type: string
+                            type: object
+                          type: array
+                        status:
+                          description: |-
+                            (String) Whether the rule is currently applied. One of Enabled or Disabled. Defaults to Enabled.
+                            Whether the rule is currently applied. One of `Enabled` or `Disabled`. Defaults to `Enabled`.
+                          type: string
+                        transition:
+                          description: |-
+                            stage transitions. (see below for nested schema)
+                            Transition for current object versions to another storage class. Only one transition per rule; add additional rules for multi-stage transitions.
+                          items:
+                            properties:
+                              date:
+                                description: |-
+                                  MM-DD) after which objects expire. Mutually exclusive with days.
+                                  Absolute date (YYYY-MM-DD) after which transition occurs. Mutually exclusive with `days`.
+                                type: string
+                              days:
+                                description: |-
+                                  (Number) Number of days after object creation before expiration.
+                                  Number of days after object creation before transition. Set to `0` to transition objects immediately.
+                                format: int64
+                                type: integer
+                              storageClass:
+                                description: |-
+                                  (String)
+                                  Target storage class for the transition (e.g. `GLACIER`, `STANDARD_IA`, or a custom MinIO tier).
+                                type: string
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                type: object
+              conditions:
+                description: Conditions of the resource.
+                items:
+                  description: A Condition that may apply to a resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        LastTransitionTime is the last time this condition transitioned from one
+                        status to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        A Message containing details about this condition's last transition from
+                        one status to another, if any.
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        ObservedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: A Reason for this condition's last transition from
+                        one status to another.
+                      type: string
+                    status:
+                      description: Status of this condition; is it currently True,
+                        False, or Unknown?
+                      type: string
+                    type:
+                      description: |-
+                        Type of this condition. At most one of each condition type may apply to
+                        a resource at any point in time.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              lastHandledReconcileAt:
+                description: |-
+                  LastHandledReconcileAt holds the value of the most recent
+                  reconcile-requested-at annotation token that the controller has
+                  processed. Users can compare this to the annotation to determine
+                  whether a reconcile request has been handled.
+                type: string
+              observedGeneration:
+                description: |-
+                  ObservedGeneration is the latest metadata.generation
+                  which resulted in either a ready state, or stalled due to error
+                  it can not recover from without human intervention.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

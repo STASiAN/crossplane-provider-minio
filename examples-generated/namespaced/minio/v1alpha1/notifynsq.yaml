@@ -1,0 +1,14 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: NotifyNSQ
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/notifynsq
+  labels:
+    testing.upbound.io/example-name: events
+  name: events
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: primary
+    nsqdAddress: nsqd.example.com:4150
+    topic: minio-events

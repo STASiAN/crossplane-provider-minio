@@ -1,0 +1,75 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: S3BucketLifecycle
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/s3bucketlifecycle
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: crossplane-system
+spec:
+  forProvider:
+    bucketSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    rule:
+    - abortIncompleteMultipartUpload:
+      - daysAfterInitiation: 7
+      expiration:
+      - days: 30
+      filter:
+      - prefix: logs/
+      id: expire-logs-after-30-days
+    - filter:
+      - and:
+        - prefix: reports/
+          tags:
+            retain: long-term
+      id: tiered-archival-for-reports
+      noncurrentVersionExpiration:
+      - newerNoncurrentVersions: 3
+        noncurrentDays: 180
+      transition:
+      - days: 60
+        storageClass: GLACIER
+    - expiration:
+      - days: 7
+      filter:
+      - objectSizeGreaterThan: 10485760
+      id: cleanup-temporary-large-objects
+      status: Enabled
+
+---
+
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: S3Bucket
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3bucketlifecycle
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: crossplane-system
+spec:
+  forProvider:
+    acl: private
+    bucket: my-app-data
+
+---
+
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: S3BucketVersioning
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3bucketlifecycle
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: crossplane-system
+spec:
+  forProvider:
+    bucketSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    versioningConfiguration:
+    - status: Enabled

@@ -1,0 +1,29 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: S3BucketCORS
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/s3bucketcors
+  labels:
+    testing.upbound.io/example-name: webapp
+  name: webapp
+  namespace: crossplane-system
+spec:
+  forProvider:
+    bucketSelector:
+      matchLabels:
+        testing.upbound.io/example-name: uploads
+    corsRule:
+    - allowedHeaders:
+      - '*'
+      allowedMethods:
+      - GET
+      - PUT
+      - POST
+      - DELETE
+      allowedOrigins:
+      - https://app.example.com
+      - https://www.example.com
+      exposeHeaders:
+      - ETag
+      - x-amz-meta-custom
+      maxAgeSeconds: 3600

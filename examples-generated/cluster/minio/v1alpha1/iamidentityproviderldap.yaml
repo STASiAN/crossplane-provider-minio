@@ -1,0 +1,20 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: IAMIdentityProviderLDAP
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/iamidentityproviderldap
+  labels:
+    testing.upbound.io/example-name: default
+  name: default
+spec:
+  forProvider:
+    groupSearchBaseDn: ou=groups,dc=example,dc=com
+    groupSearchFilter: (&(objectclass=groupOfNames)(member=%d))
+    lookupBindDn: cn=readonly,dc=example,dc=com
+    lookupBindPasswordSecretRef:
+      key: example-key
+      name: example-secret
+      namespace: upbound-system
+    serverAddr: ldap.example.com:636
+    userDnSearchBaseDn: ou=users,dc=example,dc=com
+    userDnSearchFilter: (uid=%s)

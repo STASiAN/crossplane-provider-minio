@@ -1,0 +1,19 @@
+apiVersion: minio.m.crossplane.io/v1alpha1
+kind: S3ObjectTags
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/s3objecttags
+  labels:
+    testing.upbound.io/example-name: config_file
+  name: config-file
+  namespace: crossplane-system
+spec:
+  forProvider:
+    bucketSelector:
+      matchLabels:
+        testing.upbound.io/example-name: data
+    key: config/app.json
+    tags:
+      Application: webapp
+      Type: configuration
+      Version: "1.0"

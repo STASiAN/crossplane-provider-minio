@@ -1,0 +1,228 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: S3BucketReplication
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/s3bucketreplication
+  labels:
+    testing.upbound.io/example-name: replication_in_b
+  name: replication-in-b
+spec:
+  forProvider:
+    bucketSelector:
+      matchLabels:
+        testing.upbound.io/example-name: my_bucket_in_a
+    rule:
+    - deleteMarkerReplication: true
+      deleteReplication: true
+      existingObjectReplication: true
+      metadataSync: true
+      target:
+      - accessKey: ${minio_iam_service_account.replication_in_b.access_key}
+        bandwidthLimit: 100M
+        bucket: state-terraform-s3
+        host: ${var.minio_server_b}
+        secretKeySecretRef:
+          key: attribute.secret_key
+          name: example-iam-service-account
+          namespace: upbound-system
+        secure: false
+
+---
+
+apiVersion: minio.crossplane.io/v1alpha1
+kind: IAMPolicy
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3bucketreplication
+  labels:
+    testing.upbound.io/example-name: replication_in_a
+  name: replication-in-a
+spec:
+  forProvider:
+    name: ReplicationToMyBucketPolicy
+    policy: ${data.minio_iam_policy_document.replication_policy.json}
+
+---
+
+apiVersion: minio.crossplane.io/v1alpha1
+kind: IAMPolicy
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3bucketreplication
+  labels:
+    testing.upbound.io/example-name: replication_in_b
+  name: replication-in-b
+spec:
+  forProvider:
+    name: ReplicationToMyBucketPolicy
+    policy: ${data.minio_iam_policy_document.replication_policy.json}
+    provider: ${minio.deployment_b}
+
+---
+
+apiVersion: minio.crossplane.io/v1alpha1
+kind: IAMServiceAccount
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3bucketreplication
+  labels:
+    testing.upbound.io/example-name: replication_in_a
+  name: replication-in-a
+spec:
+  forProvider:
+    targetUserSelector:
+      matchLabels:
+        testing.upbound.io/example-name: replication_in_a
+
+---
+
+apiVersion: minio.crossplane.io/v1alpha1
+kind: IAMServiceAccount
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3bucketreplication
+  labels:
+    testing.upbound.io/example-name: replication_in_b
+  name: replication-in-b
+spec:
+  forProvider:
+    provider: ${minio.deployment_b}
+    targetUserSelector:
+      matchLabels:
+        testing.upbound.io/example-name: replication_in_b
+
+---
+
+apiVersion: minio.crossplane.io/v1alpha1
+kind: IAMUser
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3bucketreplication
+  labels:
+    testing.upbound.io/example-name: replication_in_a
+  name: replication-in-a
+spec:
+  forProvider:
+    forceDestroy: true
+    name: my-user
+
+---
+
+apiVersion: minio.crossplane.io/v1alpha1
+kind: IAMUser
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3bucketreplication
+  labels:
+    testing.upbound.io/example-name: replication_in_b
+  name: replication-in-b
+spec:
+  forProvider:
+    forceDestroy: true
+    name: my-user
+    provider: ${minio.deployment_b}
+
+---
+
+apiVersion: minio.crossplane.io/v1alpha1
+kind: IAMUserPolicyAttachment
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3bucketreplication
+  labels:
+    testing.upbound.io/example-name: replication_in_a
+  name: replication-in-a
+spec:
+  forProvider:
+    policyNameSelector:
+      matchLabels:
+        testing.upbound.io/example-name: replication_in_a
+    userNameSelector:
+      matchLabels:
+        testing.upbound.io/example-name: replication_in_a
+
+---
+
+apiVersion: minio.crossplane.io/v1alpha1
+kind: IAMUserPolicyAttachment
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3bucketreplication
+  labels:
+    testing.upbound.io/example-name: replication_in_b
+  name: replication-in-b
+spec:
+  forProvider:
+    policyNameSelector:
+      matchLabels:
+        testing.upbound.io/example-name: replication_in_b
+    provider: ${minio.deployment_b}
+    userNameSelector:
+      matchLabels:
+        testing.upbound.io/example-name: replication_in_b
+
+---
+
+apiVersion: minio.crossplane.io/v1alpha1
+kind: S3Bucket
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3bucketreplication
+  labels:
+    testing.upbound.io/example-name: my_bucket_in_a
+  name: my-bucket-in-a
+spec:
+  forProvider:
+    bucket: my-bucket
+
+---
+
+apiVersion: minio.crossplane.io/v1alpha1
+kind: S3Bucket
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3bucketreplication
+  labels:
+    testing.upbound.io/example-name: my_bucket_in_b
+  name: my-bucket-in-b
+spec:
+  forProvider:
+    bucket: my-bucket
+    provider: ${minio.deployment_b}
+
+---
+
+apiVersion: minio.crossplane.io/v1alpha1
+kind: S3BucketVersioning
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3bucketreplication
+  labels:
+    testing.upbound.io/example-name: my_bucket_in_a
+  name: my-bucket-in-a
+spec:
+  forProvider:
+    bucketSelector:
+      matchLabels:
+        testing.upbound.io/example-name: my_bucket_in_a
+    versioningConfiguration:
+    - status: Enabled
+
+---
+
+apiVersion: minio.crossplane.io/v1alpha1
+kind: S3BucketVersioning
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/s3bucketreplication
+  labels:
+    testing.upbound.io/example-name: my_bucket_in_b
+  name: my-bucket-in-b
+spec:
+  forProvider:
+    bucketSelector:
+      matchLabels:
+        testing.upbound.io/example-name: my_bucket_in_b
+    provider: ${minio.deployment_b}
+    versioningConfiguration:
+    - status: Enabled

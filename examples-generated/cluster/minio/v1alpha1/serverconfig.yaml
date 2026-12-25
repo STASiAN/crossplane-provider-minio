@@ -1,0 +1,15 @@
+apiVersion: minio.crossplane.io/v1alpha1
+kind: ServerConfig
+metadata:
+  annotations:
+    meta.upbound.io/example-id: minio/v1alpha1/serverconfig
+  labels:
+    testing.upbound.io/example-name: region
+  name: region
+spec:
+  forProvider:
+    key: region
+    valueSecretRef:
+      key: example-key
+      name: example-secret
+      namespace: upbound-system
